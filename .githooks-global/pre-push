@@ -12,7 +12,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_sha" = "$Z" ]; then
     range=$(git rev-list "$local_sha" --not --remotes)       # new branch: only new commits
   else
-    range=$(git rev-list "${remote_sha}..${local_sha}")
+    # Exclude commits already on a remote, so a rebase onto a newer upstream checks only your commits.
+    range=$(git rev-list "$local_sha" --not "$remote_sha" --remotes)
   fi
   for c in $range; do
     a=$(git show -s --format='%an <%ae>' "$c")
