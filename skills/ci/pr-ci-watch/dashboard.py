@@ -240,7 +240,7 @@ PAGE = """<!doctype html>
              --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --accent:#0969da; }}
   }}
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; padding:24px; background:var(--bg); color:var(--fg);
+  body {{ margin:0; padding:14px; background:var(--bg); color:var(--fg);
     font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif; }}
   h1 {{ font-size:18px; margin:0; }}
   h2 {{ font-size:13px; margin:0 0 10px; color:var(--dim);
@@ -257,6 +257,7 @@ PAGE = """<!doctype html>
      a class, so 0-1-1 beats 0-1-0) and forced the in-table Group field to
      280px — which under table-layout:fixed overflows its 104px column and
      paints its border straight across Track and Merge. */
+  form.add input.grpin[type=text] {{ flex:0 0 150px; min-width:120px; }}
   form.add input[type=text] {{ flex:1; min-width:280px; padding:8px 10px; border-radius:6px;
     border:1px solid var(--line); background:var(--bg); color:var(--fg); font:inherit; }}
   select, button {{ padding:8px 12px; border-radius:6px; border:1px solid var(--line);
@@ -268,16 +269,21 @@ PAGE = """<!doctype html>
      Status — the column that carries all the prose — into a two-words-per-line
      ribbon. Widths come from the <colgroup>. */
   table {{ width:100%; border-collapse:collapse; table-layout:fixed;
-    min-width:1400px; }}
-  /* A 13-column table has a floor; below it, scroll rather than crush the
-     knobs until their borders paint over the next column. */
-  .panel.tabbed {{ overflow-x:auto; }}
+    min-width:1000px; font-size:13px; }}
+  /* The table is sized to fit the window (no sideways scroll on a normal
+     screen): tighter padding and a 13px body let 12 columns share ~1000px+.
+     Below that floor it scrolls rather than crush the knobs until their
+     borders paint over the next column. */
+  .panel.tabbed {{ overflow-x:auto; padding:10px 8px; }}
   th {{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
-    color:var(--dim); font-weight:600; padding:0 8px 8px; border-bottom:1px solid var(--line); }}
-  td {{ padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top;
+    color:var(--dim); font-weight:600; padding:0 5px 7px; border-bottom:1px solid var(--line); }}
+  td {{ padding:7px 5px; border-bottom:1px solid var(--line); vertical-align:top;
     overflow-wrap:anywhere; }}
   /* The knob columns: as small as the control, not as wide as its default. */
   td.knob {{ padding-left:4px; padding-right:4px; }}
+  /* Remove × sits under the Swept time, in the same cell: always on screen
+     (no scroll, nothing pinned over a neighbour) and out of the way. */
+  td.swept form {{ display:block; margin-top:4px; }}
   /* width:100% needs a block containing block; .inline forms would collapse. */
   td.knob form {{ display:block; }}
   /* Text wraps when a column is tight; a <select> does not — it just clips its
@@ -436,6 +442,9 @@ PAGE = """<!doctype html>
     <option value="">rank: auto</option>
     {prio_options}
   </select>
+  <input class="grpin" type="text" name="group" list="grouplist" value="{add_group}"
+    placeholder="tab (optional)" autocomplete="off">
+  <datalist id="grouplist">{group_options}</datalist>
   <button class="primary" type="submit">Watch</button>
 </form></div>
 
@@ -1096,6 +1105,16 @@ def track_cell(pr: str, track: str) -> str:
             f"</form>")
 
 
+def remove_form(pr: str) -> str:
+    # A glyph, not the word "remove": a <button> cannot wrap or shrink.
+    return (
+        f'<form class="inline" method="post" action="/api/remove">'
+        f'<input type="hidden" name="pr" value="{esc(pr)}">'
+        f'<button class="linkish" title="stop watching #{esc(pr)}" '
+        f'aria-label="stop watching #{esc(pr)}">&times;</button></form>'
+    )
+
+
 def grip_cell() -> str:
     """The drag handle. A handle rather than a draggable row: making the whole
     row draggable costs you text selection and turns every link into a drag."""
@@ -1383,17 +1402,16 @@ def render_table(wl: dict, st: dict, tab: str = "") -> str:
     widths = (
         3,    # grip   — leftmost, where a drag handle is looked for
         5,    # Rank  — a <select> of P0/P1/P2/L; see note below
-        16,   # PR + title + author
-        6,    # Group
+        15,   # PR + title + author
+        7,    # Group
         6,    # Track  — a <select>
         7,    # Merge  — fits the `conflict` / `unknown` pill unwrapped
         6,    # Verdict
         7,    # Action
         8,    # Auto   — the two policy switches, side by side
         10,   # Act    — three stacked do-it-now buttons; widest label sets it
-        18,   # Status — all the prose now lives here
-        5,    # Swept  — wraps to date / time, both halves unbroken
-        3,    # remove — a glyph, not the word; see below
+        21,   # Status — all the prose now lives here
+        5,    # Swept  — date / time, both halves unbroken, remove × under them
     )
     cols = "".join(f'<col style="width:{w}%">' for w in widths)
     # The history panel spans the table, so its colspan is derived rather than
@@ -1402,7 +1420,7 @@ def render_table(wl: dict, st: dict, tab: str = "") -> str:
     head = (
         "<tr><th></th><th>Rank</th><th>PR</th><th>Group</th><th>Track</th><th>Merge</th>"
         "<th>Verdict</th><th>Action</th><th>Auto</th><th>Act now</th><th>Status</th>"
-        "<th>Swept (TW)</th><th></th></tr>"
+        "<th>Swept (TW)</th></tr>"
     )
     rows = []
     for pr, meta in sorted(wl.items(), key=row_order(st)):
@@ -1426,14 +1444,8 @@ def render_table(wl: dict, st: dict, tab: str = "") -> str:
             f'<td class="knob">{auto_cell(pr, meta)}</td>'
             f'<td class="knob">{act_cell(pr, meta, s)}</td>'
             f"<td>{status_cell(pr, s)}</td>"
-            f'<td class="mono dim">{esc(tw(s.get("last_sweep")))}</td>'
-            # A glyph, not the word "remove": a <button> cannot wrap or shrink,
-            # so a 6-character label in a 3% column overhangs into nothing.
-            f'<td class="knob"><form class="inline" method="post" action="/api/remove">'
-            f'<input type="hidden" name="pr" value="{esc(pr)}">'
-            f'<button class="linkish" title="stop watching #{esc(pr)}" '
-            f'aria-label="stop watching #{esc(pr)}">&times;</button>'
-            f"</form></td></tr>"
+            f'<td class="mono dim swept">{esc(tw(s.get("last_sweep")))}'
+            f'{remove_form(pr)}</td></tr>'
             # Kept immediately after its own row, and the drag moves the pair
             # together — a history panel stranded under someone else's row is
             # worse than no panel.
@@ -1823,6 +1835,12 @@ class Handler(BaseHTTPRequestHandler):
             toggle_class="on" if enabled else "off",
             toggle_label="Monitoring ON" if enabled else "Monitoring PAUSED",
             prio_options="".join(f'<option value="{p}">{p}</option>' for p in PRIORITIES),
+            # Existing tabs are suggestions, a new name creates one; the tab you
+            # are looking at is the default so "add" lands where you are.
+            group_options="".join(
+                f'<option value="{esc(g)}">' for g in all_groups(wl, gorder)
+                if g != UNGROUPED),
+            add_group=esc(tab),
         )
         self._send(200, page.encode(), "text/html; charset=utf-8")
 
@@ -1986,6 +2004,10 @@ class Handler(BaseHTTPRequestHandler):
                         wl[pr]["priority"] = form["priority"]
                     elif prev.get("priority"):
                         wl[pr]["priority"] = prev["priority"]
+                    group = form.get("group", "").strip() or prev.get("group", "")
+                    if group:
+                        wl[pr]["group"] = group
+                        form["tab"] = group  # land on the tab it was filed under
                     log_line(f"#{pr} added via dashboard "
                              f"(track={wl[pr]['track']})")
                 elif self.path == "/api/track":
@@ -2031,9 +2053,14 @@ class Handler(BaseHTTPRequestHandler):
                        "text/plain; charset=utf-8")
             return
         self.send_response(303)
-        # Only the tab-order form carries `tab`; everything else keeps landing
-        # on All, which is where it landed before.
+        # Return to the tab the click came from. The forms carry no `tab`, but
+        # the browser sends the page it was on as Referer, so every button
+        # (triage, re-run, rank, track, group...) lands back where it was
+        # instead of dropping to All. An explicit `tab` in the form still wins.
         back = form.get("tab", "")
+        if not back:
+            ref = self.headers.get("Referer") or ""
+            back = (parse_qs(urlparse(ref).query).get("tab") or [""])[0]
         self.send_header("Location", f"/?tab={quote(back)}" if back else "/")
         self.end_headers()
 
