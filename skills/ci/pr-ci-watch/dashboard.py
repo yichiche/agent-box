@@ -2089,7 +2089,11 @@ def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8812
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    v4 = V4Server(("127.0.0.1", port), Handler)
+    # Opt-in only: the page has unauthenticated write buttons, so the default
+    # stays loopback. Set PR_CI_WATCH_BIND=0.0.0.0 when the dashboard runs in a
+    # container whose loopback the browser cannot reach (Docker Desktop).
+    bind = os.environ.get("PR_CI_WATCH_BIND", "127.0.0.1")
+    v4 = V4Server((bind, port), Handler)
     try:
         v6 = V6Server(("::1", port), Handler)
         threading.Thread(target=v6.serve_forever, daemon=True).start()
