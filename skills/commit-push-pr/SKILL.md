@@ -126,7 +126,7 @@ After `gh` is installed, check authentication:
 ```bash
 gh auth status 2>&1
 ```
-If not logged in, ask the user to run `! gh auth login` in the prompt (the `!` prefix runs the command in this session so its output lands directly in the conversation). Wait for the user to confirm they've completed the login flow before proceeding.
+If not logged in, do NOT run `gh auth login` inside a container — each login mints a new token and revokes the oldest one other containers still use. Ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host (once per machine; the login is shared with every container through `GH_CONFIG_DIR=/home/yichiche/.gh`). Wait for the user to confirm before proceeding.
 
 ## Step 1: Gather full state
 
@@ -367,7 +367,7 @@ If this succeeds: capture the printed PR URL and skip to Step 9b.
 
 If Attempt 1 fails with an **auth error** (e.g., "please run `gh auth login`", "token lifetime", "OAuth token", expired/invalid token), do NOT fall through to Attempt 2 immediately. Instead:
 
-1. Tell the user the auth failed and ask them to run `! gh auth login` in the prompt.
+1. Tell the user the auth failed and ask them to run `bash ~/agent-box/gh-host-login.sh` on the host (not `gh auth login` in the container).
 2. Use `AskUserQuestion` to wait for the user to confirm they've completed the login flow.
 3. Verify with `gh auth status`.
 4. **Retry Attempt 1** with `gh pr create`. Only proceed to Attempt 2 if this retry also fails.

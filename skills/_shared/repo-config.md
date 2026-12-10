@@ -43,11 +43,12 @@ source of truth and override anything here.
   this: write **no Chinese characters** in commit subjects, commit bodies, PR titles, PR bodies, or
   PR comments. English only, everywhere.
 
-### Push (credential helper is NOT configured)
+### Push
 
-Plain `git push` fails with `fatal: could not read Username for 'https://github.com'` even though
-`gh auth status` is logged in (the gh config lives at `/home/yichiche/.gh`, and `gh auth setup-git`
-does not stick). Push through gh's credential helper inline — this does not mutate any git config:
+The shared `/home/yichiche/.gitconfig` pins gh's credential helper with `GH_CONFIG_DIR`, so plain
+`git push` works. If it still fails with `fatal: could not read Username for 'https://github.com'`
+(e.g. a container where `gh-setup.sh` has not run, so `/root/.gitconfig` is not yet linked), push through gh's helper inline —
+this does not mutate any git config:
 
 ```bash
 GIT_CONFIG_COUNT=1 \
@@ -181,7 +182,9 @@ The draft file is pure HackMD markdown — **no YAML frontmatter**. It contains 
 
 ## GitHub CLI Auth
 
-The `GH_TOKEN` env var contains a fine-grained PAT that is blocked by the LMSYS Corp enterprise token lifetime policy (>366 days). **Always prefix `gh` commands with `GH_TOKEN=""`** to fall through to the OAuth token from `gh auth login` stored in `~/.config/gh/hosts.yml`.
+The `GH_TOKEN` env var contains a fine-grained PAT that is blocked by the LMSYS Corp enterprise token lifetime policy (>366 days). **Always prefix `gh` commands with `GH_TOKEN=""`** to fall through to the OAuth token stored in `/home/yichiche/.gh/hosts.yml`.
+
+That login is shared by the host and every container on the machine: `gh-setup.sh` links the container's `/root/.config/gh` to `/home/yichiche/.gh` and `/root/.gitconfig` to `/home/yichiche/.gitconfig`. Never run `gh auth login` in a container: each login mints a new token and GitHub revokes the oldest beyond 10. If it is missing, ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host.
 
 ```bash
 # Correct
