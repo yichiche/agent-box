@@ -46,6 +46,22 @@ for d in "$SKILLS_SRC"/*/; do
     consider "$d"
 done
 
+source "$SKILLS_SRC/../env.sh"
+
+# In a container, root writes ~/.claude and ~/.codex through the host mount, which
+# left them root-owned: Cursor could still read the skills, but setup-hooks.sh run
+# by the host user could no longer refresh them. Hand them back, but only when
+# the parent really is the host's directory (same inode), not a container-local one.
+hand_back_to_host_user() {
+    local dest="$1" parent host_parent
+    [[ "$(id -u)" == 0 ]] || return 0
+    parent="$(dirname "$dest")"
+    host_parent="$HOST_HOME/$(basename "$parent")"
+    [[ -d "$host_parent" && "$(stat -c %d:%i "$parent")" == "$(stat -c %d:%i "$host_parent")" ]] || return 0
+    agent_box_own "$dest"
+    chown "$(stat -c '%u:%g' "$HOST_HOME")" "$parent" 2>/dev/null || true
+}
+
 rc=0
 for entry in "${TARGETS[@]}"; do
     label="${entry%%:*}"
@@ -77,6 +93,7 @@ for entry in "${TARGETS[@]}"; do
         done
     fi
     echo "OK  $label: $dest_dir  linked=$linked pruned=$pruned skipped=$skipped"
+    hand_back_to_host_user "$dest_dir"
 done
 
 (( REMOVE )) || echo "Skills available: ${#skills_names[@]} (restart claude / codex to pick up changes)"
