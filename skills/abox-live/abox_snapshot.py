@@ -18,7 +18,8 @@ import abox_inbox as INBOX
 MAX_TURNS = 120
 
 PUBLISH_OWNER = "yichiche"
-STABLE_OUT = "/home/yichiche/agent-scratch/abox-dash/abox-dashboard.html"
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+STABLE_OUT = os.path.join(HOST_HOME, "agent-scratch/abox-dash/abox-dashboard.html")
 ARTIFACT_URL = "https://claude.ai/code/artifact/605cb93f-db89-4777-bbfb-6a4a9f50276c"
 ARTIFACT_TITLE = "abox dashboard"
 ARTIFACT_FAVICON = "🛰️"

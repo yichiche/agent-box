@@ -67,7 +67,7 @@ const reportPath = `${outDir}/discovery.md`
 // implement/validate run against, this exact code). check_upstream adds a network freshness overlay
 // (github diff) that flags upstream-only ops as "requires bump" — off by default (local-first, no auth).
 const checkUpstream = args?.check_upstream ?? false
-const ghEnv = 'GH_CONFIG_DIR=/home/yichiche/.gh GH_TOKEN=""'
+const ghEnv = 'GH_TOKEN=""'
 
 log(`Discovery model=${model} isl=${isl} osl=${osl} sources=[${sources.join(', ')}]`)
 log(`HIP trace: ${fileA}`)
@@ -77,15 +77,15 @@ log(`CUDA trace: ${fileB}`)
 
 phase('Discover')
 
-const aiterOps = '/home/yichiche/aiter/aiter/ops/ or /sgl-workspace/aiter/aiter/ops/'
+const aiterOps = '$HOST_HOME/aiter/aiter/ops/ or /sgl-workspace/aiter/aiter/ops/'
 
 const SOURCE_PROMPTS = {
   // Concrete fusion candidates straight from the HIP-vs-CUDA trace diff.
   trace: `
 You are the TRACE source of a kernel-optimization discovery sweep. PIPELINE_MODE — no questions.
 First recategorize:
-  python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py --recategorize ${fileA} ${fileB}
-Then READ AND FOLLOW the skill file /home/yichiche/agent-box/skills/compare-kernels/SKILL.md (Steps 0-6)
+  python3 ~/agent-box/profile/trace_module_analyzer.py --recategorize ${fileA} ${fileB}
+Then READ AND FOLLOW the skill file ~/agent-box/skills/compare-kernels/SKILL.md (Steps 0-6)
 to compare the HIP trace (${fileA}) against the CUDA/B200 trace (${fileB}). Save the full module-grouped
 comparison to ${outDir}/comparison.md.
 From the comparison, extract optimization candidates of ALL tiers (1=Python dispatch to an existing aiter
@@ -97,7 +97,7 @@ ${aiterOps}; drop invented ops. For each candidate set source="trace" and put th
 You are the ATOM source of a kernel-optimization discovery sweep. PIPELINE_MODE — no questions.
 Run:
   python3 ~/.claude/skills/atom-progress/scripts/atom_progress.py --model ${model} --isl ${isl} --osl ${osl} --commits --threshold 5
-Read AND FOLLOW /home/yichiche/agent-box/skills/atom-progress/SKILL.md for interpretation. Focus on the
+Read AND FOLLOW ~/agent-box/skills/atom-progress/SKILL.md for interpretation. Focus on the
 "Improvements (>5%)" and "SGLang Relevance" sections. For each SGLang-relevant improvement commit, decide
 whether the optimization is portable to SGLang-on-HIP (kernel fusion, dispatch, quant, attention, MoE,
 rope/norm, etc.). For portable ones, produce a candidate: pick the likely SGLang file to change, set
@@ -111,7 +111,7 @@ https://rocm.github.io/ATOM/benchmark-dashboard/#model=DeepSeek-V4-Pro&isl=8192/
 You are the INFERENCEX source of a kernel-optimization discovery sweep. PIPELINE_MODE — no questions.
 Run:
   python3 ~/.claude/skills/inferencex-table/scripts/search_bmk.py --model ${model} --hw mi355x,b200 --framework sglang,vllm,atom --isl ${isl} --osl ${osl} --compare
-Read AND FOLLOW /home/yichiche/agent-box/skills/inferencex-table/SKILL.md. Identify where SGLang on MI355x
+Read AND FOLLOW ~/agent-box/skills/inferencex-table/SKILL.md. Identify where SGLang on MI355x
 lags the best comparable result (B200-sglang, or MI355x vllm/atom) — and by how much (ITL / TPOT / throughput).
 A large gap points at a subsystem to attack (attention, MoE, gemm, gating, comms). For each meaningful gap,
 produce a DIRECTIONAL candidate: source="inferencex", best-guess SGLang file/subsystem, tier per likely fix,
@@ -136,7 +136,7 @@ You are the AITER source of a kernel-optimization discovery sweep. PIPELINE_MODE
 
 GROUND TRUTH is the LOCAL container aiter — that is what implement/validate run against. Detect and record:
   SGLANG_ROOT=$(python3 -c "import sglang, pathlib; print(pathlib.Path(sglang.__file__).resolve().parents[2])")
-  AITER=/sgl-workspace/aiter   # (fallback /home/yichiche/aiter)
+  AITER=/sgl-workspace/aiter   # (fallback $HOST_HOME/aiter)
   git -C $AITER rev-parse --short HEAD    # record this commit in every candidate's evidence
 
 PRIMARY scan (LOCAL, high confidence — actionable right now):
@@ -161,16 +161,16 @@ If check_upstream is false, do the PRIMARY local scan only. Return source="aiter
   // In-flight AMD Jira work (MoE / Quark / a16w4 watchlist) transferable to this model on MI355.
   jira: `
 You are the JIRA source of a kernel-optimization discovery sweep. PIPELINE_MODE — no questions.
-READ AND FOLLOW /home/yichiche/agent-box/skills/qwen35-jira-track/SKILL.md (watchlist, verdicts, optimization areas).
+READ AND FOLLOW ~/agent-box/skills/qwen35-jira-track/SKILL.md (watchlist, verdicts, optimization areas).
 Fetch tickets, trying in order — stop at the first path that works:
 1. ATLASSIAN MCP (preferred; host/container OAuth via the "atlassian" MCP server): if mcp__atlassian
    tools (e.g. searchJiraIssuesUsingJql) are available in your session, get the JQL via
-     python3 /home/yichiche/agent-box/skills/qwen35-jira-track/scripts/track_jira.py --full --jql-only
+     python3 ~/agent-box/skills/qwen35-jira-track/scripts/track_jira.py --full --jql-only
    then run the MCP searches exactly as SKILL.md Step 1 specifies (cloudId, fields incl. description,
    maxResults 100, paginate). Pipe the flattened rows through the scorer:
      ... | python3 .../track_jira.py --analyze --json   (stdin JSON mode)
-2. REST fallback (only if no MCP tools): source /home/yichiche/agent-box/env.sh 2>/dev/null, then
-     python3 /home/yichiche/agent-box/skills/qwen35-jira-track/scripts/track_jira.py --full --fetch --analyze --json
+2. REST fallback (only if no MCP tools): source ~/agent-box/env.sh 2>/dev/null, then
+     python3 ~/agent-box/skills/qwen35-jira-track/scripts/track_jira.py --full --fetch --analyze --json
    (creds from JIRA_EMAIL + JIRA_API_TOKEN or ~/.jira_credentials).
 3. If both are unavailable, do NOT fabricate tickets — return empty candidates with a note
    ("jira unavailable: no atlassian MCP in session and no REST creds" / the actual error).

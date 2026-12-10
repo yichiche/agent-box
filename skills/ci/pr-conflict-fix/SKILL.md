@@ -53,8 +53,8 @@ Prints the container name — hold onto it, call it `$C`. The container is `--rm
 detached (`sleep infinity`), so it lives exactly as long as this skill run.
 
 It mirrors `~/run_docker.sh`: `--privileged`, `--network=host`, `--ipc=host`,
-`--shm-size 16G`, host home at `/home/yichiche`, plus `.claude` / `.codex`. That home
-mount is what carries `gh` auth (`/home/yichiche/.gh`), the git identity, and the
+`--shm-size 16G`, host home at `$HOST_HOME`, plus `.claude` / `.codex`. That home
+mount is what carries `gh` auth (`$HOST_HOME/.gh`), the git identity, and the
 global pre-push hook into the container.
 
 Run everything after this through:

@@ -6,7 +6,7 @@
 # To add a step: define a step_* function, then add a run_step line below.
 set -uo pipefail
 
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 NO_SHELL=0
 [ "${1:-}" = "--no-shell" ] && NO_SHELL=1
@@ -32,6 +32,7 @@ run_step() {
 # Steps (echo '' feeds the one prompt in claude-code.sh)
 # Gateway key first: Claude and Codex share one AMD LLM Gateway subscription.
 # Either ~/.claude_api_key or ~/.codex_api_key satisfies both later steps.
+step_root_env()    { bash "$DIR/root-env.sh"; }
 step_gateway_key() { bash "$DIR/gateway-key.sh" --ensure; }
 step_claude_code() { echo '' | bash "$DIR/claude-code.sh"; }
 step_claude_key()  { bash "$DIR/skills/abox-live/claude-container-auth.sh"; }
@@ -42,6 +43,7 @@ step_pip_extras()  { pip install openpyxl; }
 step_skills()      { bash "$DIR/skills/sync-to-agents.sh"; }
 
 # Order
+run_step "agent-box root path"        step_root_env
 run_step "AMD gateway key"            step_gateway_key
 run_step "claude-code CLI + plugins"  step_claude_code
 run_step "claude-code API key/config" step_claude_key

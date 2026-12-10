@@ -171,7 +171,7 @@ chmod 600 /root/.codex/auth.json
 
 # Write Codex config (preserve existing project trust levels)
 if [ ! -f /root/.codex/config.toml ] || ! grep -q "openai_base_url" /root/.codex/config.toml 2>/dev/null; then
-  cat > /root/.codex/config.toml <<'EOF'
+  cat > /root/.codex/config.toml <<EOF
 model = "gpt-5.6-sol"
 openai_base_url = "http://127.0.0.1:18742/v1"
 
@@ -181,7 +181,7 @@ trust_level = "untrusted"
 [projects."/sgl-workspace/sglang"]
 trust_level = "trusted"
 
-[projects."/home/yichiche/agent-box"]
+[projects."${AGENT_BOX_DIR}"]
 trust_level = "trusted"
 
 [projects."/sgl-workspace/aiter"]

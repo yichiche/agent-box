@@ -12,8 +12,8 @@ export const meta = {
   ],
 }
 
-const PERF_SWEEP = '/home/yichiche/agent-box/skills/perf-sweep/perf_sweep.sh'
-const ANALYZER = '/home/yichiche/agent-box/profile/trace_module_analyzer.py'
+const PERF_SWEEP = '~/agent-box/skills/perf-sweep/perf_sweep.sh'
+const ANALYZER = '~/agent-box/profile/trace_module_analyzer.py'
 
 // ── Schemas ──────────────────────────────────────────────────────────────────
 
@@ -165,11 +165,11 @@ MODEL:   ${model}   (tag=${mt})   TP=${g.tp}  GPUS=${g.gpus}
 
 GPU SAFETY (MANDATORY): the GPU values ${g.gpus} are CUDA indices (perf_sweep pins via CUDA_VISIBLE_DEVICES — sglang
 ignores HIP_VISIBLE_DEVICES, and rocm-smi index != CUDA index on this box). Before launching, VERIFY with
-"python3 /home/yichiche/agent-box/skills/gpu-status/gpu_status.py" that EVERY CUDA index in ${g.gpus} is 🟢FREE.
+"python3 ~/agent-box/skills/gpu-status/gpu_status.py" that EVERY CUDA index in ${g.gpus} is 🟢FREE.
 If any is 🔴OCCUPIED, STOP and report ran=false — do NOT run, do NOT kill the occupant. NEVER kill/pkill/signal a
 server you did not start in THIS task; perf_sweep tears down only its own port.
 
-CRITICAL — cwd: run EVERY perf_sweep command from cwd /tmp (cd /tmp first). Running from /home/yichiche triggers
+CRITICAL — cwd: run EVERY perf_sweep command from cwd /tmp (cd /tmp first). Running from $HOST_HOME triggers
 an sglang import-shadowing bug that makes the bench client write NO result JSON → an empty summary.csv.
 
 CRITICAL — no stale data: before each sweep, "rm -rf <rd>" so nothing from a prior run remains, then mkdir -p <rd>.
@@ -237,7 +237,7 @@ Return ANALYZE schema: variant="${v.id}", model_tag="${mt}", xlsx_path, target_k
 if (!g.gpus || g.gpus === 'auto') {
   phase('Schedule')
   const sched = await agent(`Pick ${g.tp} FREE GPUs for a TP=${g.tp} sglang run. PIPELINE_MODE, autonomous.
-Run EXACTLY: python3 /home/yichiche/agent-box/skills/gpu-status/gpu_status.py
+Run EXACTLY: python3 ~/agent-box/skills/gpu-status/gpu_status.py
 Parse its "Free CUDA indices: [...]" line. These are CUDA_VISIBLE_DEVICES indices (NOT rocm-smi indices — the two
 are permuted on this box; trust ONLY gpu_status.py). Choose the FIRST ${g.tp} free CUDA indices and return them as a
 comma-joined string in "gpus" (e.g. "0,1"). Also return the full free list in free_cuda. If fewer than ${g.tp} are

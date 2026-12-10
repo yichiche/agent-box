@@ -35,7 +35,7 @@ flowchart LR
 ```
 
 1. **File bus** (`memory/bridge/`) — always works with AMD API gateway; async messages + snapshot
-2. **Direct exec** (`bridge.sh exec`) — host `docker exec`s into one of *its own* containers (allowlisted by the `/home/yichiche` mount) and runs `claude -p`/`codex exec` headless; the reply prints and is mirrored to `OUTBOX.md`. One-shot, near-real-time, logged to `bridge.log`.
+2. **Direct exec** (`bridge.sh exec`) — host `docker exec`s into one of *its own* containers (allowlisted by the `$HOST_HOME` mount) and runs `claude -p`/`codex exec` headless; the reply prints and is mirrored to `OUTBOX.md`. One-shot, near-real-time, logged to `bridge.log`.
 3. **Native RC** (`/remote-control`) — real-time if container uses claude.ai `/login`
 
 Memory convergence is a **separate** concern: session shards already share via the `~/.claude` mount, so `memory/bin/memory-sync.sh` handles it host-locally — the bridge is only for live coordination.
@@ -43,7 +43,7 @@ Memory convergence is a **separate** concern: session shards already share via t
 ## Docker mounts (already in run_docker.sh)
 
 - `$HOME/.claude:/root/.claude` — session IDs visible on both sides
-- `$HOME:/home/yichiche/` — agent-box memory including `remote/`
+- `$HOST_HOME:$HOST_HOME` — agent-box memory including `remote/`
 
 ## Agent ritual
 

@@ -241,7 +241,7 @@ const PROFILE_SCHEMA = {
 
 // ── E2E primitive (perf_sweep.sh) ────────────────────────────────────────────
 
-const PERF_SWEEP = '/home/yichiche/agent-box/skills/perf-sweep/perf_sweep.sh'
+const PERF_SWEEP = '~/agent-box/skills/perf-sweep/perf_sweep.sh'
 
 function e2eCmd(cfg, resultDir, launchServer = true) {
   const env = [
@@ -300,7 +300,7 @@ poll, NOT as one blocking call:
 3. The run is COMPLETE when ${resultDir}/summary.csv exists AND run.log shows the "DONE." line. Then proceed.
 4. Budget up to ~50 min of polling; if it has not finished by then, capture logs and report ran=false.
 
-BEFORE launching: cd /tmp (run perf_sweep from cwd /tmp — running from /home/yichiche causes an sglang
+BEFORE launching: cd /tmp (run perf_sweep from cwd /tmp — running from $HOST_HOME causes an sglang
 import-shadowing bug that yields an EMPTY summary.csv). Also "rm -rf ${resultDir} && mkdir -p ${resultDir}" first
 so NO stale data from a prior run can be mistaken for this run's result.
 
@@ -368,7 +368,7 @@ function makeRebuildGuide(gpus, aiterRootArg) {
 - aiter is an EDITABLE 'python3 setup.py develop' install: the imported package IS the source tree at
   AITER_ROOT/aiter. Detect AITER_ROOT once:
     AITER_ROOT=$(python3 -c "import aiter, pathlib; print(pathlib.Path(aiter.__file__).resolve().parent.parent)")
-  (fallback: /sgl-workspace/aiter, then /home/yichiche/aiter)${aiterRootArg ? `\n  Use AITER_ROOT=${aiterRootArg} (provided).` : ''}
+  (fallback: /sgl-workspace/aiter, then $HOST_HOME/aiter)${aiterRootArg ? `\n  Use AITER_ROOT=${aiterRootArg} (provided).` : ''}
 - JIT model: each C++/HIP/asm (CK) module compiles to AITER_ROOT/aiter/jit/<module>.so on first use.
 - REBUILD AFTER EDITING CK/HIP/asm SOURCE = delete ONLY that module's .so, then re-import/run so JIT recompiles:
     rm -f AITER_ROOT/aiter/jit/<module>.so       # this is exactly rm_module() in core.py
@@ -668,14 +668,14 @@ TARGET KERNEL(S) (match by name substring; from ${profileKernels?.length ? 'args
 GATE CONCURRENCIES: ${profileGateConcs}   MODE: ${profileMode}   GATE: per-conc opt/base ratio <= ${profileGateRatio}
 SHARED BASELINE ANALYZER XLSX (per conc, already on disk — do NOT recapture base):
 ${JSON.stringify((baselineProfile?.per_conc || []).map(p => ({ concurrency: p.concurrency, xlsx: p.xlsx_path })), null, 2)}
-PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: /home/yichiche/agent-box/profile/trace_module_analyzer.py
+PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: ~/agent-box/profile/trace_module_analyzer.py
 SERVER: model=${e2eCfg.model} tp=${e2eCfg.tp} gpus=${e2eCfg.gpus} IL=${e2eCfg.inputLen} OL=${e2eCfg.outputLen}
 
 DO (run perf_sweep from cwd /tmp to avoid the sglang import-shadow bug):
 1. rm -rf ${gateDir} first, then capture the OPT trace(s):
      PROFILE_CONCS="${profileGateConcs}" PROFILE_DIR=${gateDir} MODEL=${e2eCfg.model} TP=${e2eCfg.tp} GPUS=${e2eCfg.gpus}${e2eCfg.port ? ` PORT=${e2eCfg.port}` : ''} \\
        INPUT_LEN=${e2eCfg.inputLen} OUTPUT_LEN=${e2eCfg.outputLen} CONCURRENCIES="${profileGateConcs}" RESULT_DIR=${gateDir} bash ${PERF_SWEEP}
-2. Per conc trace: python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py <trace> -o ${gateDir}/opt_conc<conc>_${profileMode}.xlsx --mode ${profileMode}
+2. Per conc trace: python3 ~/agent-box/profile/trace_module_analyzer.py <trace> -o ${gateDir}/opt_conc<conc>_${profileMode}.xlsx --mode ${profileMode}
 3. WIRED-IN CHECK: the NEW/optimized kernel symbol(s) must appear in the OPT trace (and, for a replacement,
    the replaced kernels should shrink/disappear). If the optimized path never shows up, set
    kernel_found_in_opt=false and gate_pass=false — the change is not actually exercised by the model.
@@ -760,7 +760,7 @@ ${REBUILD_GUIDE}
 TARGET KERNEL(S) (sum their durations, match by name substring): ${JSON.stringify(kernels)}
 PROFILE CONCURRENCIES: ${profileConcs}
 MODE: ${profileMode}   GATE: per-conc opt/base ratio <= ${profileGate}
-PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: /home/yichiche/agent-box/profile/trace_module_analyzer.py
+PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: ~/agent-box/profile/trace_module_analyzer.py
 SERVER: model=${e2eCfg.model} tp=${e2eCfg.tp} gpus=${e2eCfg.gpus} IL=${e2eCfg.inputLen} OL=${e2eCfg.outputLen}
 SOURCES (for revert): ${JSON.stringify(recon.sources || [])}   so_modules: ${JSON.stringify(recon.so_modules || [])}
 
@@ -772,7 +772,7 @@ DO (run perf_sweep from cwd /tmp to avoid the sglang import-shadow bug):
    (use the SAME PORT for the BASE trace in step 4.)
    (background + poll; it launches its own server on its port and tears it down). Find the per-conc trace files
    under ${profDir}/opt.
-2. For each conc trace, run: python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py <trace> -o ${profDir}/opt_conc<conc>_${profileMode}.xlsx --mode ${profileMode}
+2. For each conc trace, run: python3 ~/agent-box/profile/trace_module_analyzer.py <trace> -o ${profDir}/opt_conc<conc>_${profileMode}.xlsx --mode ${profileMode}
    then sum the duration (us) of the target kernel(s) from the analyzer output → opt_kernel_us per conc.
 3. Revert to clean BASE: git -C <AITER_ROOT> checkout -- ${(recon.sources || []).join(' ') || '<sources>'}; remove rebuilt .so ${JSON.stringify(recon.so_modules || [])}; confirm 'git status' clean. (Triton/flydsl: clear cache so base recompiles.)
 4. BASE trace + analyze the same way → ${profDir}/base_conc<conc>_${profileMode}.xlsx → base_kernel_us per conc.
@@ -897,7 +897,7 @@ const g = {
   accThreshold: args?.acc_threshold ?? 0.0,   // 0 = perf_sweep never aborts on absolute acc; gate is RELATIVE drop vs baseline
   accDropTol: args?.acc_drop_tol ?? 0.02,     // allowed gsm8k accuracy drop (greedy/deterministic ⇒ a real drop = numeric bug)
   accNumQ: args?.acc_num_q ?? 200,
-  gsm8kScript: args?.gsm8k_script || '/home/yichiche/agent-box/workflow/gsm8k_thinking.py',
+  gsm8kScript: args?.gsm8k_script || '~/agent-box/workflow/gsm8k_thinking.py',
   gsm8kMaxNewTokens: args?.gsm8k_max_new_tokens ?? 8192,
   perfGatePct: args?.perf_gate_pct ?? 5.0,
   maxRounds: args?.max_rounds ?? 8,
@@ -985,7 +985,7 @@ tree is at the CLEAN baseline (confirm with git status; abort with ran=false if 
 Capture per-conc ${g.profileMode} torch-profiler traces of the served model and analyze them. These are the
 shared reference every task's ProfileGate compares against — no task-specific kernel extraction here.
 
-PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: /home/yichiche/agent-box/profile/trace_module_analyzer.py
+PERF_SWEEP: ${PERF_SWEEP}   ANALYZER: ~/agent-box/profile/trace_module_analyzer.py
 SERVER: model=${g.model} tp=${g.tp} gpus=${g.gpus} IL=${g.inputLen} OL=${g.outputLen}
 
 DO (run perf_sweep from cwd /tmp to avoid the sglang import-shadow bug):
@@ -993,7 +993,7 @@ DO (run perf_sweep from cwd /tmp to avoid the sglang import-shadow bug):
      PROFILE_CONCS="${g.profileGateConcs}" PROFILE_DIR=${baseProfDir} MODEL=${g.model} TP=${g.tp} GPUS=${g.gpus}${g.port ? ` PORT=${g.port}` : ''} \\
        INPUT_LEN=${g.inputLen} OUTPUT_LEN=${g.outputLen} CONCURRENCIES="${g.profileGateConcs}" RESULT_DIR=${baseProfDir} bash ${PERF_SWEEP}
 2. For each conc trace found under ${baseProfDir}, run:
-     python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py <trace> -o ${baseProfDir}/base_conc<conc>_${g.profileMode}.xlsx --mode ${g.profileMode}
+     python3 ~/agent-box/profile/trace_module_analyzer.py <trace> -o ${baseProfDir}/base_conc<conc>_${g.profileMode}.xlsx --mode ${g.profileMode}
 3. Return BASE_PROFILE_SCHEMA with the REAL on-disk trace/xlsx paths per conc (verify each file exists and is
    non-empty; a missing/empty trace means ran=false for that capture — never invent paths).
 `, { label: 'profile:baseline', phase: 'Baseline', schema: BASE_PROFILE_SCHEMA, effort: 'medium' })

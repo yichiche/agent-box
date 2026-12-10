@@ -10,8 +10,10 @@
 # Usage: serve_local.sh [csv ...]     (defaults to every CSV in the plots dir)
 set -euo pipefail
 
-APP="${INFERENCEX_CURVE_DIR:-/home/yichiche/InferenceXCurve}"
-PLOTS="${INFERENCEX_PLOTS_DIR:-/home/yichiche/inferencex-plots}"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../env.sh"
+
+APP="${INFERENCEX_CURVE_DIR:-$HOST_HOME/InferenceXCurve}"
+PLOTS="${INFERENCEX_PLOTS_DIR:-$HOST_HOME/inferencex-plots}"
 PORT="${INFERENCEX_CURVE_PORT:-5173}"
 
 [ -d "$APP/node_modules" ] || { echo "run 'npm install' in $APP first" >&2; exit 1; }

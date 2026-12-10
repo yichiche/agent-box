@@ -216,13 +216,13 @@ while the chart is unchanged, so **never treat that message as verification**.
 Verify with Playwright: check the model option list, and screenshot the chart.
 **Test cold, warm, then cold again** — a single warm pass proves nothing.
 
-## Output location — ALWAYS `/home/yichiche/inferencex-plots/`
+## Output location — ALWAYS `$HOST_HOME/inferencex-plots/`
 
 Every generated CSV goes in this fixed folder, so the user always knows where to
 look and the browser-side `Import File` step points at one stable directory:
 
 ```bash
-IXDIR=/home/yichiche/inferencex-plots     # create with: mkdir -p "$IXDIR"
+IXDIR=$HOST_HOME/inferencex-plots     # create with: mkdir -p "$IXDIR"
 ```
 
 **Always pass `--out "$IXDIR/<name>.csv"` explicitly.** Two ways the default
@@ -251,7 +251,7 @@ one-line edit instead of a re-derivation.
 
 ```bash
 IX=~/.claude/skills/inferencex-plot/scripts/ix_plot.py
-IXDIR=/home/yichiche/inferencex-plots
+IXDIR=$HOST_HOME/inferencex-plots
 
 # perf-sweep summary.csv → CSV
 python3 $IX --from-sweep RUNDIR/summary.csv --out "$IXDIR/qwen35-mxfp4-mi355x-8k.csv" \

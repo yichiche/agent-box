@@ -24,7 +24,7 @@ interactive flow; only the "ask the user" gates are replaced by CONFIG values.
 - `pr_title` — exact PR title.
 - `pr_body_file` — path to a file with the full PR body (already composed; use VERBATIM).
 - `update_pr` — optional PR number; if set, UPDATE that PR's body instead of creating a new one.
-- `gh_env` — optional env prefix for gh, e.g. `GH_CONFIG_DIR=/home/yichiche/.gh GH_TOKEN=""`.
+- `gh_env` — optional env prefix for gh, e.g. `GH_TOKEN=""`.
 - `sglang_root` — repo root to return to for worktree cleanup.
 
 **Flow:**
@@ -126,7 +126,7 @@ After `gh` is installed, check authentication:
 ```bash
 gh auth status 2>&1
 ```
-If not logged in, do NOT run `gh auth login` inside a container — each login mints a new token and revokes the oldest one other containers still use. Ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host (once per machine; the login is shared with every container through `GH_CONFIG_DIR=/home/yichiche/.gh`). Wait for the user to confirm before proceeding.
+If not logged in, do NOT run `gh auth login` inside a container — each login mints a new token and revokes the oldest one other containers still use. Ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host (once per machine; the login is shared with every container through `GH_CONFIG_DIR=$HOST_HOME/.gh`). Wait for the user to confirm before proceeding.
 
 ## Step 1: Gather full state
 

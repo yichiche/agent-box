@@ -7,8 +7,8 @@
 #   * Direct exec (near-real-time, one-shot request/reply):
 #       -> subcommand: exec  (docker exec into a container, run claude/codex headless)
 #
-# SAFETY: `exec` is restricted to containers that bind-mount /home/yichiche
-# (i.e. yichiche's own containers). This is a shared, multi-tenant host —
+# SAFETY: `exec` is restricted to containers that bind-mount $HOST_HOME
+# (i.e. your own containers). This is a shared, multi-tenant host —
 # never exec into another user's container. Everything is logged to bridge.log.
 #
 # Usage:
@@ -19,10 +19,11 @@
 #   bridge.sh watch [--interval S]                   # poll INBOX; print new @container messages (for a container agent)
 set -euo pipefail
 
-BRIDGE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BRIDGE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 SCRIPTS="$BRIDGE_DIR/scripts"
 LOG="$BRIDGE_DIR/bridge.log"
-HOST_MOUNT="/home/yichiche"
+source "$BRIDGE_DIR/../../env.sh"
+HOST_MOUNT="$HOST_HOME"
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$LOG"; }
 

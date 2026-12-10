@@ -45,7 +45,7 @@ source of truth and override anything here.
 
 ### Push
 
-The shared `/home/yichiche/.gitconfig` pins gh's credential helper with `GH_CONFIG_DIR`, so plain
+The shared `$HOST_HOME/.gitconfig` pins gh's credential helper with `GH_CONFIG_DIR`, so plain
 `git push` works. If it still fails with `fatal: could not read Username for 'https://github.com'`
 (e.g. a container where `gh-setup.sh` has not run, so `/root/.gitconfig` is not yet linked), push through gh's helper inline —
 this does not mutate any git config:
@@ -182,9 +182,9 @@ The draft file is pure HackMD markdown — **no YAML frontmatter**. It contains 
 
 ## GitHub CLI Auth
 
-The `GH_TOKEN` env var contains a fine-grained PAT that is blocked by the LMSYS Corp enterprise token lifetime policy (>366 days). **Always prefix `gh` commands with `GH_TOKEN=""`** to fall through to the OAuth token stored in `/home/yichiche/.gh/hosts.yml`.
+The `GH_TOKEN` env var contains a fine-grained PAT that is blocked by the LMSYS Corp enterprise token lifetime policy (>366 days). **Always prefix `gh` commands with `GH_TOKEN=""`** to fall through to the OAuth token stored in `$HOST_HOME/.gh/hosts.yml`.
 
-That login is shared by the host and every container on the machine: `gh-setup.sh` links the container's `/root/.config/gh` to `/home/yichiche/.gh` and `/root/.gitconfig` to `/home/yichiche/.gitconfig`. Never run `gh auth login` in a container: each login mints a new token and GitHub revokes the oldest beyond 10. If it is missing, ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host.
+That login is shared by the host and every container on the machine: `gh-setup.sh` links the container's `/root/.config/gh` to `$HOST_HOME/.gh` and `/root/.gitconfig` to `$HOST_HOME/.gitconfig`. Never run `gh auth login` in a container: each login mints a new token and GitHub revokes the oldest beyond 10. If it is missing, ask the user to run `bash ~/agent-box/gh-host-login.sh` on the host.
 
 ```bash
 # Correct

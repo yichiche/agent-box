@@ -1,7 +1,7 @@
 # Don't scatter agent files in $HOME root — use AGENT_SCRATCH_DIR / AGENT_RUNS_DIR
 
 Agents kept dropping ad-hoc scripts/logs/reports straight into `$HOST_HOME`
-(`/home/yichiche`) root — `summarize_*.py`, `*_driver.sh`, `qwen35_orchestrate.sh`,
+root (the directory agent-box was cloned into) — `summarize_*.py`, `*_driver.sh`, `qwen35_orchestrate.sh`,
 `tmp_*.log`, one-off `*_report.md` — cluttering the home dir (81 loose files at one
 point). The per-model output subdirs (`qwen3.5-mxfp4/`, `dsv4/`, `benchmark_runs/`)
 are fine; the problem is **loose files at the root**.

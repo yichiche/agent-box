@@ -8,7 +8,7 @@ You are an expert at analyzing SGLang GPU profiling data. Use this guide to unde
 
 ## Profiling Toolchain Overview
 
-The profiling tools live in `/home/yichiche/agent-box/profile/`. The primary tool is `trace_module_analyzer.py`, which uses nn.Module correlation to classify GPU kernels by their owning module.
+The profiling tools live in `~/agent-box/profile/`. The primary tool is `trace_module_analyzer.py`, which uses nn.Module correlation to classify GPU kernels by their owning module.
 
 ```
 Raw Trace (.trace.json.gz)
@@ -41,7 +41,7 @@ Compressed JSON containing all GPU kernel events. Typically 30-100+ MB. This is 
 
 ## Typical Benchmark Run Directory Layout
 
-Benchmark runs are stored under `/home/yichiche/benchmark_runs/`. A typical profiling run directory:
+Benchmark runs are stored under `$HOST_HOME/benchmark_runs/`. A typical profiling run directory:
 
 ```
 <version>_<hardware>_<date>_TP<N>_profile/
@@ -64,16 +64,16 @@ Benchmark runs are stored under `/home/yichiche/benchmark_runs/`. A typical prof
 
 If the user provides a path, use it directly. Otherwise, look for benchmark runs:
 ```bash
-ls /home/yichiche/benchmark_runs/
+ls $HOST_HOME/benchmark_runs/
 ```
 
 ### Step 2: Run trace_module_analyzer for new analysis
 
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py /path/to/trace.json.gz -o report.xlsx -v
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py trace.json.gz -o report.xlsx --config config.json
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py trace.json.gz --detail-module WanTransformerBlock
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py trace.json.gz --show-tree
+python3 ~/agent-box/profile/trace_module_analyzer.py /path/to/trace.json.gz -o report.xlsx -v
+python3 ~/agent-box/profile/trace_module_analyzer.py trace.json.gz -o report.xlsx --config config.json
+python3 ~/agent-box/profile/trace_module_analyzer.py trace.json.gz --detail-module WanTransformerBlock
+python3 ~/agent-box/profile/trace_module_analyzer.py trace.json.gz --show-tree
 ```
 
 For existing analysis, read the `analysis.xlsx` and `evaluation.json` files in the `trace_analysis/` subdirectory.
@@ -93,17 +93,17 @@ For existing analysis, read the `analysis.xlsx` and `evaluation.json` files in t
 
 ```bash
 # Primary: Module-based trace analysis
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py /path/to/trace.json.gz -o report.xlsx
+python3 ~/agent-box/profile/trace_module_analyzer.py /path/to/trace.json.gz -o report.xlsx
 
 # ROCm trace fix (standalone; also auto-applied by trace_module_analyzer)
-python3 /home/yichiche/agent-box/profile/fix_rocm_trace_flow.py trace.json.gz -o trace_fixed.json.gz
+python3 ~/agent-box/profile/fix_rocm_trace_flow.py trace.json.gz -o trace_fixed.json.gz
 
 # Model structure inspection
-python3 /home/yichiche/agent-box/profile/model_inspector.py /path/to/model.py --config config.json
-python3 /home/yichiche/agent-box/profile/model_inspector.py --trace trace.json.gz --arch-diagram
+python3 ~/agent-box/profile/model_inspector.py /path/to/model.py --config config.json
+python3 ~/agent-box/profile/model_inspector.py --trace trace.json.gz --arch-diagram
 
 # Quality evaluation
-python3 /home/yichiche/agent-box/profile/evaluate_module_parsing.py report.xlsx --json
+python3 ~/agent-box/profile/evaluate_module_parsing.py report.xlsx --json
 ```
 
 ## Key Concepts

@@ -18,7 +18,8 @@ import json
 import os
 import sys
 
-REFERENCE_DEFAULT = "/home/yichiche/agent-box/memory/models/qwen35-mxfp4-mi355-reference.csv"
+AGENT_BOX_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+REFERENCE_DEFAULT = os.path.join(AGENT_BOX_DIR, "memory/models/qwen35-mxfp4-mi355-reference.csv")
 
 
 # Everything the recipes drop next to the result that is NOT the result.

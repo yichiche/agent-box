@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # lib.sh — shared helpers for agent-box memory automation.
 # Source this; it defines paths, role detection, and small utilities.
-# Safe to source from host or from inside a container (mounts make the
-# vault path identical in both: /home/yichiche/agent-box/memory).
+# Safe to source from host or from inside a container (containers mount
+# HOST_HOME at the same path, so the vault path is identical in both).
 
 # --- paths -------------------------------------------------------------
 # BIN dir = memory/bin ; MEM = memory ; AGENT_BOX = repo root
-_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 MEM_DIR="$(cd "$_LIB_DIR/.." && pwd)"
 AGENT_BOX_DIR="$(cd "$MEM_DIR/.." && pwd)"
 # shellcheck source=/dev/null

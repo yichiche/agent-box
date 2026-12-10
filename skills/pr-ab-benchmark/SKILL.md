@@ -12,7 +12,7 @@ The *delta* is the deliverable, not the absolute numbers (absolute numbers move 
 pinned aiter version / shared-node variance).
 
 Model used in the canonical run: Qwen3.5-397B-A17B-MoE-MXFP4, MI355X gfx950, TP2.
-Server ref: `/home/yichiche/run_qwen3.5_mxfp4_perf.sh`. Helpers live next to this file.
+Server ref: `$HOST_HOME/run_qwen3.5_mxfp4_perf.sh`. Helpers live next to this file.
 
 ## When to use
 - "apply PR A + B as baseline, then benchmark before/after PR C, IL1024/OL1024 & IL8192/OL1024"
@@ -38,12 +38,12 @@ header has 0 hits for that id. See memory `aiter-4017-opus6401-version-skew`.
 ## Phase 1 — baseline server
 - Clear JIT locks: `find /sgl-workspace/aiter/aiter/jit/build \( -name lock -o -name "lock_*" \) -delete`
 - Clear stale merged config cache: `rm -rf /tmp/aiter_configs`
-- Launch from a **neutral cwd (/tmp)** (else `/home/yichiche/{aiter,sglang}` shadow the editable
+- Launch from a **neutral cwd (/tmp)** (else `$HOST_HOME/{aiter,sglang}` shadow the editable
   installs — see memory `bench-cwd-shadow-gotcha`). Set `HIP_VISIBLE_DEVICES`, `PORT`, and
   **`SGLANG_TORCH_PROFILER_DIR`** (required for client `--profile`).
   ```bash
   cd /tmp && SGLANG_TORCH_PROFILER_DIR=<dir> HIP_VISIBLE_DEVICES=0,1 PORT=9000 \
-    nohup bash /home/yichiche/run_qwen3.5_mxfp4_perf.sh > server_before.log 2>&1 &
+    nohup bash $HOST_HOME/run_qwen3.5_mxfp4_perf.sh > server_before.log 2>&1 &
   ```
 - Confirm: `[aiter] import ... under /sgl-workspace/aiter/...`, no `Found N duplicate`, `fired up and ready`.
 
@@ -65,7 +65,7 @@ profiler stops, so the file may still be flushing) and parse:
 cross-run metric, independent of how many steps were captured). Adjust the `classify()` names in
 `sort_kernel_time.py` for whatever kernel you're confirming.
 For the Excel module breakdown the user may want:
-`python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py <trace> -o <out.xlsx>`.
+`python3 ~/agent-box/profile/trace_module_analyzer.py <trace> -o <out.xlsx>`.
 
 ## Phase 4 — apply PR-under-test + rebuild
 - Apply the diff. If it edits a `csrc/**.h/.cu`, the JIT must recompile the owning module:

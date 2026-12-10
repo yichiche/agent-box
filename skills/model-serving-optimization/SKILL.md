@@ -116,7 +116,7 @@ Try in order:
 ### Assembly escalation
 
 For gfx950/MI355X assembly development, **read and follow**
-[`/home/yichiche/agent-box/skills/gfx950-asm-development/SKILL.md`](../gfx950-asm-development/SKILL.md).
+[`~/agent-box/skills/gfx950-asm-development/SKILL.md`](../gfx950-asm-development/SKILL.md).
 Use its contract, ABI/metadata, build/disassembly, loader integration,
 correctness, rocprof, and one-change-at-a-time workflow. Also read its
 instruction-pattern and profiling references when applicable.

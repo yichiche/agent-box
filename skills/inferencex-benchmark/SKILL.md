@@ -52,12 +52,12 @@ already wrong.
 
 ## Steps
 
-Run everything inside a serving container that mounts `/home/yichiche`.
+Run everything inside a serving container that mounts `$HOST_HOME`.
 
 **1. Resolve and show the arm before running anything.**
 
 ```bash
-INFERENCEX_DIR=/home/yichiche/InferenceX \
+INFERENCEX_DIR=$HOST_HOME/InferenceX \
   python3 ~/agent-box/skills/inferencex-benchmark/resolve_arm.py \
   --model-prefix qwen3.5 --mode agent --tp 2
 ```
@@ -106,7 +106,7 @@ against published numbers with [`/inferencex-table`](../inferencex-table/SKILL.m
 | `MODEL_PREFIX` | — | `qwen3.5`, `dsv4`, `glm5.2`, `kimik3`, `minimaxm3` … |
 | `MODE` | — | `fixed` or `agent` |
 | `MODEL_PATH` | — | local weights dir; stands in for the HF cache CI mounts |
-| `INFERENCEX_DIR` | `/home/yichiche/InferenceX` | repo root; `inferencex-e2e/` is found under it |
+| `INFERENCEX_DIR` | `$HOST_HOME/InferenceX` | repo root; `inferencex-e2e/` is found under it |
 | `TP` | first search-space row | 2 or 4 |
 | `SPEC` | `mtp` | `none` picks the non-MTP arm |
 | `KV_OFFLOADING` | `none` | agent mode: `dram` picks the HiCache row |

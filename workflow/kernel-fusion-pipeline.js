@@ -224,14 +224,14 @@ Rank the in-focus candidates by savings.\n` : ''}
    SGLANG_ROOT=$(python3 -c "import sglang, pathlib; print(pathlib.Path(sglang.__file__).resolve().parents[2])")
 
 2. Run GPU slot planning:
-   python3 /home/yichiche/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp 2 --port-base 8001${maxGpusFlag} --json
+   python3 ~/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp 2 --port-base 8001${maxGpusFlag} --json
    If max_parallel == 0, return an error saying which GPUs are occupied.
 
 3. Recategorize traces:
-   python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py --recategorize ${fileA} ${fileB}
+   python3 ~/agent-box/profile/trace_module_analyzer.py --recategorize ${fileA} ${fileB}
 
 4. Compare kernels between the two xlsx files by READING AND FOLLOWING the skill file
-   /home/yichiche/agent-box/skills/compare-kernels/SKILL.md (Steps 0-6, PIPELINE_MODE — do not just
+   ~/agent-box/skills/compare-kernels/SKILL.md (Steps 0-6, PIPELINE_MODE — do not just
    work from the skill name; the file holds the required module-grouped output format).
    Produce its full comparison (Step 3c functional-block boxes with named kernels + us, Step 4 time
    totals) and SAVE that markdown to ~/.kernel-fusion-pipeline/comparison.md. The distilled candidate
@@ -241,7 +241,7 @@ Rank the in-focus candidates by savings.\n` : ''}
    FAMILY 1 — sglang code fusion (repo="sglang", kind="fuse"):
    - Existing aiter fused ops (Python-only dispatch change)
    - Custom Triton kernels (fuse multiple elementwise/small ops)
-   Verify aiter ops exist under /home/yichiche/aiter/aiter/ops/ or /sgl-workspace/aiter/aiter/ops/.
+   Verify aiter ops exist under $HOST_HOME/aiter/aiter/ops/ or /sgl-workspace/aiter/aiter/ops/.
 
    FAMILY 2 — aiter GEMM / fused-MoE AUTOTUNE (repo="aiter", kind="tune"):
    - A slow GEMM or fused-MoE kernel whose op has an OFFICIAL aiter tuner (csrc/<op>/<op>_tune.py) AND a
@@ -275,11 +275,11 @@ Rank the in-focus candidates by savings.\n` : ''}
    Rank by estimated savings (highest first).
 
 6. Assign ALL Tier-1 candidates (both fuse AND tune slugs) to GPU slots:
-   python3 /home/yichiche/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp 2 --port-base 8001${maxGpusFlag} --assign <all_slugs...>
+   python3 ~/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp 2 --port-base 8001${maxGpusFlag} --assign <all_slugs...>
 
 7. Create the worktree farm — ONLY for repo=sglang (fuse) slugs. Tune candidates change the shared aiter
    install (not a worktree), so they get NO worktree:
-   python3 /home/yichiche/agent-box/skills/kernel-fusion-pipeline/scripts/worktree_farm.py --sglang-root "$SGLANG_ROOT" --slugs <sglang_fuse_slugs...>
+   python3 ~/agent-box/skills/kernel-fusion-pipeline/scripts/worktree_farm.py --sglang-root "$SGLANG_ROOT" --slugs <sglang_fuse_slugs...>
    (If there are no sglang fuse slugs, skip this step.)
 
 8. Read and return the full state from ~/.kernel-fusion-pipeline/state.json
@@ -320,7 +320,7 @@ const MAX_DEBUG_RETRIES = 3
 
 // aiter PR ship config (Route B). With NO push remote configured, the tune track produces a
 // report + .patch (committed on a local branch) instead of opening a PR, so work is never lost.
-const AITER_GH_ENV = args?.aiter_gh_env || 'GH_CONFIG_DIR=/home/yichiche/.gh GH_TOKEN=""'
+const AITER_GH_ENV = args?.aiter_gh_env || 'GH_TOKEN=""'
 const AITER_REMOTE = args?.aiter_remote || ''
 const AITER_BASE = args?.aiter_base || 'main'
 const AITER_REPO = args?.aiter_repo || 'ROCm/aiter'
@@ -365,8 +365,8 @@ function makeValidatePrompt(item, gpus, port, retryContext) {
     threshold: ACCURACY_THRESHOLD,
     // single command that BOTH launches the server and runs the benchmark — use it for baseline AND
     // after runs (model is set inside the script). For aiter tune, do NOT override PYTHONPATH (no worktree).
-    server_bench_cmd: `PORT=${port} HIP_VISIBLE_DEVICES=${gpus} ${isTune ? '' : 'PYTHONPATH_OVERRIDE=<worktree>/python '}KEEP_SERVER=1 bash /home/yichiche/run_qwen3.5_mxfp4_perf_agent.sh`,
-    profiler: '/home/yichiche/agent-box/profile/trace_module_analyzer.py',
+    server_bench_cmd: `PORT=${port} HIP_VISIBLE_DEVICES=${gpus} ${isTune ? '' : 'PYTHONPATH_OVERRIDE=<worktree>/python '}KEEP_SERVER=1 bash $HOST_HOME/run_qwen3.5_mxfp4_perf_agent.sh`,
+    profiler: '~/agent-box/profile/trace_module_analyzer.py',
     fusion: {
       slug: item.slug,
       block_name: item.block_name,
@@ -381,7 +381,7 @@ function makeValidatePrompt(item, gpus, port, retryContext) {
   return `
 You are validating a kernel ${isTune ? 'autotune' : 'fusion'} END-TO-END and producing a PR-ready report. PIPELINE_MODE — fully autonomous.
 
-Read and FOLLOW /home/yichiche/agent-box/skills/validate/SKILL.md Steps 1-6 with its PIPELINE_MODE rules
+Read and FOLLOW ~/agent-box/skills/validate/SKILL.md Steps 1-6 with its PIPELINE_MODE rules
 (use the CONFIG below instead of asking; never AskUserQuestion/EnterPlanMode).
 ${retryBlock}${isTune ? `
 AITER TUNE VALIDATION — the change is an aiter tuned-config CSV applied via a patch (NOT a worktree):
@@ -601,7 +601,7 @@ Do NOT modify any files outside your worktree.
       repo: 'sgl-project/sglang',
       base: 'main',
       pr_body_file: `/tmp/pr_body_${fusion.slug}.md`,
-      gh_env: 'GH_CONFIG_DIR=/home/yichiche/.gh GH_TOKEN=""',
+      gh_env: 'GH_TOKEN=""',
       draft: isDraft,
     }
 
@@ -660,7 +660,7 @@ DRAFT MODE — this fusion did NOT clear the >=1% kernel-time perf gate.
 This fusion CLEARED the perf gate — open the PR normally (not a draft).
 `}
 5. Write the composed body VERBATIM to ${shipConfig.pr_body_file}. Then read and FOLLOW
-   /home/yichiche/agent-box/skills/commit-push-pr/SKILL.md PIPELINE_MODE with:
+   ~/agent-box/skills/commit-push-pr/SKILL.md PIPELINE_MODE with:
    CONFIG = ${JSON.stringify(shipConfig, null, 2)}
    Use your composed title as both commit_subject and pr_title.
    NOTE: CONFIG.draft=${isDraft}. If true, the PR MUST end up as a draft (verify with \`gh pr view <n> --json isDraft\`).

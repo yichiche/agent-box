@@ -1,6 +1,6 @@
 ---
 name: perf-sweep
-description: "Accuracy-gated concurrency-sweep benchmark for an SGLang server, end to end. Launches the server once, runs a GSM8K accuracy gate (must pass a threshold before benchmarking), then sweeps concurrency (e.g. 4,8,…,256) at a fixed IL/OL, with optional per-concurrency profiling, and emits a summary CSV + table. Model-agnostic; can inherit server flags from a reference bash script under /home/yichiche. Use when the user asks to benchmark a model across concurrencies, run a perf sweep, or 'accuracy then throughput/latency sweep'."
+description: "Accuracy-gated concurrency-sweep benchmark for an SGLang server, end to end. Launches the server once, runs a GSM8K accuracy gate (must pass a threshold before benchmarking), then sweeps concurrency (e.g. 4,8,…,256) at a fixed IL/OL, with optional per-concurrency profiling, and emits a summary CSV + table. Model-agnostic; can inherit server flags from a reference bash script under $HOST_HOME. Use when the user asks to benchmark a model across concurrencies, run a perf sweep, or 'accuracy then throughput/latency sweep'."
 category: measure
 ---
 
@@ -24,8 +24,8 @@ For a single before/after change benchmark use `/benchmark`; for just a profile 
    `python3 ~/.claude/skills/gpu-status/gpu_status.py`. Use those indices as `GPUS`
    (they are passed as `HIP_VISIBLE_DEVICES`, which on ROCm uses the **same enumeration
    torch uses**, i.e. the CUDA index — NOT the rocm-smi index). Need `TP` free GPUs.
-2. **Find a reference script** under `/home/yichiche` for server flags / model path if
-   the user didn't give them: `ls /home/yichiche/run_*{perf,mxfp4,client,agent}*.sh`.
+2. **Find a reference script** under `$HOST_HOME` for server flags / model path if
+   the user didn't give them: `ls $HOST_HOME/run_*{perf,mxfp4,client,agent}*.sh`.
    Parse its `python3 -m sglang.launch_server` flags into `SERVER_ARGS`, and its model
    path into `MODEL`. (For Qwen3.5 MXFP4 the reference is
    `run_qwen3.5_mxfp4_perf_agent.sh`.)
@@ -36,9 +36,9 @@ For a single before/after change benchmark use `/benchmark`; for just a profile 
      -e CONCURRENCIES="4 8 16 32 64 128 256" -e NUM_PROMPTS_MULT=10 \
      -e ACCURACY=1 -e ACC_THRESHOLD=0.92 \
      -e PROFILE_CONCS="4" \
-     -e RESULT_DIR=/home/yichiche/<run_dir> \
-     <container> bash /home/yichiche/.claude/skills/perf-sweep/perf_sweep.sh \
-     > /home/yichiche/<run_dir>/driver.log 2>&1
+     -e RESULT_DIR=$HOST_HOME/<run_dir> \
+     <container> bash $HOST_HOME/.claude/skills/perf-sweep/perf_sweep.sh \
+     > $HOST_HOME/<run_dir>/driver.log 2>&1
    ```
    (The skill dir is under the mounted home, so the container sees the script.)
 4. **Monitor** `server.log` (load), `gsm8k_accuracy.log` (gate), and `bench_conc*.log`.

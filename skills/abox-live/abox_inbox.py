@@ -14,7 +14,8 @@ import os, sys, json, time, glob, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abox_live as AL
 
-INBOX_DIR = "/home/yichiche/agent-scratch/abox-dash"
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+INBOX_DIR = os.path.join(HOST_HOME, "agent-scratch/abox-dash")
 INBOX_PATH = os.path.join(INBOX_DIR, "inbox.jsonl")
 OWNER = "yichiche"
 

@@ -29,11 +29,10 @@ remote/
 
 ```bash
 -v "$HOME/.claude:/root/.claude"    # session id、teams、history 共用
--v "$HOME:/home/yichiche/"           # agent-box/memory 共用
+-v "$HOST_HOME:$HOST_HOME"           # agent-box/memory 共用（同路徑掛載）
 ```
 
-Container 內路徑：`/home/yichiche/agent-box/memory/bridge/`
-Host 路徑：     `$HOME/agent-box/memory/bridge/`
+Container 與 Host 路徑相同：`~/agent-box/memory/bridge/`
 
 ## 協議
 

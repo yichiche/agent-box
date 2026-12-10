@@ -19,7 +19,8 @@
 set -uo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INFERENCEX_DIR="${INFERENCEX_DIR:-/home/yichiche/InferenceX}"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../env.sh"
+INFERENCEX_DIR="${INFERENCEX_DIR:-$HOST_HOME/InferenceX}"
 
 MODEL_PREFIX="${MODEL_PREFIX:?set MODEL_PREFIX, e.g. qwen3.5}"
 MODE="${MODE:?set MODE=fixed or MODE=agent}"
@@ -39,7 +40,7 @@ THINKING_MODE="${THINKING_MODE:-thinking_on}"
 VISIBLE_DEVICES_ENV="${VISIBLE_DEVICES_ENV:-ROCR_VISIBLE_DEVICES}"
 SERVER_READY_TIMEOUT="${SERVER_READY_TIMEOUT:-2400}"
 RUNNER_NAME="${RUNNER_NAME:-local}"
-RUNS_ROOT="${RUNS_ROOT:-/home/yichiche/agent-runs/inferencemax}"
+RUNS_ROOT="${RUNS_ROOT:-$AGENT_RUNS_DIR/inferencemax}"
 
 log() { printf '[infmax %s] %s\n' "$(date +%T)" "$*"; }
 die() { printf '[infmax] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -59,9 +60,9 @@ wait_for_slot_idle() {
       busy=1
     fi
     if [ "$busy" -eq 0 ] && ! python3 - "$devs" <<'PY'
-import json,subprocess,sys
+import json,os,subprocess,sys
 want={int(x) for x in sys.argv[1].split(',') if x != ''}
-out=subprocess.run(['python3','/home/yichiche/agent-box/skills/gpu-status/gpu_status.py','--json'],
+out=subprocess.run(['python3',os.environ['AGENT_BOX_DIR']+'/skills/gpu-status/gpu_status.py','--json'],
                    capture_output=True,text=True).stdout
 gpus=json.loads(out)['gpus']
 sys.exit(0 if all(g['vram_used_gib'] < 5 for g in gpus if g['cuda_index'] in want) else 1)

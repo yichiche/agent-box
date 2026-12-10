@@ -11,7 +11,7 @@
 #   bash sync-to-agents.sh --remove   remove links that point into this dir
 set -Eeuo pipefail
 
-SKILLS_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILLS_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 TARGETS=(
     "Claude:${HOME}/.claude/skills"
     "Codex:${CODEX_HOME:-${HOME}/.codex}/skills"

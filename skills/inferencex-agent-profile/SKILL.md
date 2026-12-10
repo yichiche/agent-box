@@ -68,7 +68,7 @@ before it starts. `--trigger-regex` can pin an aiperf phase banner from
 user sees which recipe is about to run before a 397B load starts:
 
 ```bash
-INFERENCEX_DIR=/home/yichiche/InferenceX \
+INFERENCEX_DIR=$HOST_HOME/InferenceX \
   python3 ~/agent-box/skills/inferencex-benchmark/resolve_arm.py \
   --model-prefix qwen3.5 --mode agent --tp 2
 ```

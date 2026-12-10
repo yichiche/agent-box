@@ -14,7 +14,8 @@
 set -uo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE_DIR="${BASE_DIR:-/home/yichiche/agent-runs/inferencemax/fanout_$(date +%Y%m%d_%H%M%S)}"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../env.sh"
+BASE_DIR="${BASE_DIR:-$AGENT_RUNS_DIR/inferencemax/fanout_$(date +%Y%m%d_%H%M%S)}"
 MODEL_PREFIX="${MODEL_PREFIX:-qwen3.5}"
 MODEL_PATH="${MODEL_PATH:-/shared_nfs/models/Qwen/Qwen3.5-397B-A17B-MXFP4}"
 TP="${TP:-2}"

@@ -8,16 +8,16 @@ results as CSV files for the dashboard to consume.
 
 Usage:
     # Directory scan mode (writes CSV to data/):
-    python -m report.generate_report /home/yichiche/benchmark_runs/
+    python -m report.generate_report $HOST_HOME/benchmark_runs/
 
     # Filter by config:
-    python -m report.generate_report /home/yichiche/benchmark_runs/ --config-filter rocm720
+    python -m report.generate_report $HOST_HOME/benchmark_runs/ --config-filter rocm720
 
     # Custom threshold:
-    python -m report.generate_report /home/yichiche/benchmark_runs/ --threshold 0.05
+    python -m report.generate_report $HOST_HOME/benchmark_runs/ --threshold 0.05
 
     # Custom output directory:
-    python -m report.generate_report /home/yichiche/benchmark_runs/ -o /tmp/report_data
+    python -m report.generate_report $HOST_HOME/benchmark_runs/ -o /tmp/report_data
 
     # Direct file list:
     python -m report.generate_report a.xlsx b.xlsx c.xlsx

@@ -66,7 +66,7 @@ Copy this checklist and keep it updated:
 
 ### Step 2: Measure before designing
 
-Run the scripts inside the container. `/home/yichiche` is mounted there, so they live at `S=/home/yichiche/agent-box/skills/mono-kernel-draft/scripts`. Each has `--help`.
+Run the scripts inside the container. `$HOST_HOME` is mounted there, so they live at `S=~/agent-box/skills/mono-kernel-draft/scripts`. Each has `--help`.
 
 1. **Server module.** Write `test/e2e/<model>_server.py` with MODEL, ENV and ARGS (see [references/gates.md](references/gates.md)), or reuse the PR's.
 2. **Benchmark the baselines.** Benchmark the standard arm, then the ARF arm. Keep each server alive only for its own bench:

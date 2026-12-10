@@ -79,7 +79,7 @@ How it routes and guards:
   dir-name slug.
 - **Container sessions** resume via `docker exec` into the owning container, gated by
   the same bind-mount ownership check as `bridge.sh` (refuses other users' containers).
-- **Host sessions** run as **root** with `HOME=/home/yichiche` — host transcripts are
+- **Host sessions** run as **root** with `HOME=$HOST_HOME` — host transcripts are
   usually `root:root` (a container wrote them through the bind-mounted `~/.claude`), so
   running as `yichiche` gives "No conversation found". This was the one non-obvious bug
   in building it.
@@ -155,7 +155,7 @@ listing `file_path` / `url` / `title` / `favicon` / `description`.
 script hands you the parameters instead of doing it itself.
 
 - **URL (stable, never changes):** https://claude.ai/code/artifact/605cb93f-db89-4777-bbfb-6a4a9f50276c
-- **Source file (stable path):** `/home/yichiche/agent-scratch/abox-dash/abox-dashboard.html`
+- **Source file (stable path):** `$HOST_HOME/agent-scratch/abox-dash/abox-dashboard.html`
 
 Omitting `url` from a conversation that did not originally publish it mints a *new* URL
 and the user's phone bookmark goes stale — the `publish` block prints the right `url` so
@@ -321,7 +321,7 @@ A transcript is only ever assigned to one process, and exact evidence always win
 an `ambiguous` group of N processes gets the N most recent sessions for that cwd. The
 **set** of live sessions is right and the **container** is right; which pid owns which
 row inside that group is a guess. This is normal on the host, where several sessions
-(and any subagents) share `/home/yichiche`.
+(and any subagents) share `$HOST_HOME`.
 
 `❔ / none` rows are typically **another user's container** (e.g. `akao_*`) — its
 `~/.claude` is not bind-mounted into yours, so the transcript is unreadable from here.

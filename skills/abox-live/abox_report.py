@@ -11,7 +11,8 @@ import os, sys, glob, json, time, re
 
 # Overridable by a trailing argv (see main); default to the known host path because
 # this runs as root under sudo, where ~ would wrongly expand to /root.
-PROJ = "/home/yichiche/.claude/projects"
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+PROJ = os.path.join(HOST_HOME, ".claude/projects")
 
 
 def scan_roots():

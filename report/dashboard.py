@@ -14,12 +14,12 @@ Data is organized under a root report directory with timestamp folders:
 
 Usage:
     # Generate data first:
-    python -m report.generate_report /home/yichiche/benchmark_runs/
+    python -m report.generate_report $HOST_HOME/benchmark_runs/
 
     # Launch dashboard:
     python -m report.dashboard
     # or:
-    cd /home/yichiche/agent-box && uvicorn report.dashboard:app --host 0.0.0.0 --port 8081
+    cd ~/agent-box && uvicorn report.dashboard:app --host 0.0.0.0 --port 8081
 """
 
 import csv

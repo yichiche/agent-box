@@ -1,6 +1,9 @@
 # env.sh — source this from any agent-box script
-AGENT_BOX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The clone location defines the root: HOST_HOME is whatever directory agent-box
+# was cloned into. -P resolves the ~/agent-box symlink (root-env.sh) to the real path.
+AGENT_BOX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 HOST_HOME="${AGENT_BOX_HOST_HOME:-$(dirname "$AGENT_BOX_DIR")}"
+export AGENT_BOX_DIR HOST_HOME
 
 # Default homes for agent-CREATED files — keep $HOST_HOME root clean.
 #   AGENT_SCRATCH_DIR — ad-hoc scripts / logs / reports the agent writes (summarize_*.py,

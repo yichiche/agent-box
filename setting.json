@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /home/yichiche/agent-box/memory/bin/memory-sync.sh >/dev/null 2>&1 || true"
+            "command": "bash ~/agent-box/memory/bin/memory-sync.sh >/dev/null 2>&1 || true"
           }
         ]
       }

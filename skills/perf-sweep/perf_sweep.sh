@@ -5,7 +5,7 @@
 # One model load serves: (1) an optional GSM8K accuracy gate, then (2) a concurrency
 # sweep, with optional per-concurrency profiling. Designed to be model-agnostic:
 # everything is env-overridable, and server flags can be inherited from a reference
-# script under /home/yichiche (see REF_SCRIPT / SERVER_ARGS).
+# script under $HOST_HOME (see REF_SCRIPT / SERVER_ARGS).
 #
 # It encodes the gotchas learned the hard way on this box:
 #   * GPU selection uses HIP_VISIBLE_DEVICES with CUDA/torch indices (same enumeration

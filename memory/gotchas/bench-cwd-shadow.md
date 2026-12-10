@@ -10,7 +10,7 @@ When benchmarking, canonical packages are editable installs under `/sgl-workspac
 **Problem:** `$HOME/aiter/` and `$HOME/sglang/` are **stale shadows**. Python puts cwd at `sys.path[0]`, so launching `run_qwen3.5_mxfp4_*.sh` from `$HOME` imports wrong code silently.
 
 **Symptoms:**
-- Server log shows aiter import under `/home/yichiche/aiter/...` (wrong)
+- Server log shows aiter import under `$HOST_HOME/aiter/...` (wrong)
 - Client crashes: `ModuleNotFoundError: No module named 'sglang.benchmark.datasets'`
 
 **Fix:**

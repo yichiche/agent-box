@@ -93,9 +93,21 @@ configs/     — Shared model configuration files
 env.sh       — Central environment config (HOST_HOME, AGENT_BOX_DIR, AGENT_SCRATCH_DIR, AGENT_RUNS_DIR)
 ```
 
+## Root Path (never hardcode `/home/<user>`)
+
+The root differs per server: `HOST_HOME` is whatever directory agent-box was cloned into,
+`AGENT_BOX_DIR` is the clone. `setup-hooks.sh` (host) and `container-dep.sh` (container) run
+`root-env.sh`, which exports both in `~/.bashrc` and links `~/agent-box` to the clone.
+
+- Docs, skills, workflow prompts: write `~/agent-box/...` for agent-box files and
+  `$HOST_HOME/...` for anything else under the root (`$HOST_HOME/run_*.sh`, `$HOST_HOME/aiter`).
+- Shell scripts: `source` agent-box's `env.sh` (resolve with `pwd -P`) and use `$HOST_HOME` / `$AGENT_BOX_DIR`.
+- Python: derive from `os.path.realpath(__file__)`.
+- Containers mount the root at the same path: `-v "$HOST_HOME:$HOST_HOME"`.
+
 ## Scratch & Output File Hygiene
 
-**Never write agent-created files into `$HOST_HOME` (`/home/yichiche`) root.** It clutters
+**Never write agent-created files into `$HOST_HOME` root (the directory agent-box was cloned into).** It clutters
 the home dir. Use the defaults from `env.sh`:
 
 - **Ad-hoc scripts / logs / reports** (e.g. `summarize_*.py`, `*_driver.sh`,

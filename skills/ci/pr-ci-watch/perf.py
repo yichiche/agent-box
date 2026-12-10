@@ -20,8 +20,11 @@ Which metrics get reported follows the rule: TTFT/TPOT if the PR states them
 
 from __future__ import annotations
 
+import os
 import re
 import statistics
+
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
 
 # U+2212 MINUS SIGN shows up in these tables as often as ASCII '-'.
 PCT = re.compile(r"([+\-−])\s*(\d+(?:\.\d+)?)\s*%")
@@ -211,6 +214,6 @@ if __name__ == "__main__":
         body = subprocess.run(
             ["gh", "pr", "view", pr, "--repo", "sgl-project/sglang",
              "--json", "body", "--jq", ".body"],
-            capture_output=True, text=True, env={"GH_TOKEN": "", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": "/home/yichiche"},
+            capture_output=True, text=True, env={"GH_TOKEN": "", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": HOST_HOME},
         ).stdout
         print(f"#{pr}: {extract(body) or '(no perf numbers found)'}")

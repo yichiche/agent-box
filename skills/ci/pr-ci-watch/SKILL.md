@@ -1084,7 +1084,7 @@ scheduler for a track means its expiry is a silent outage. Install both:
 
 ```bash
 # on the HOST (containers have no crontab binary)
-53 */2 * * * /home/yichiche/agent-box/skills/ci/pr-ci-watch/cron-sweep.sh high
+53 */2 * * * ~/agent-box/skills/ci/pr-ci-watch/cron-sweep.sh high
 ```
 
 Thirty minutes behind the Claude job at `:23`, so it is a fallback rather than a

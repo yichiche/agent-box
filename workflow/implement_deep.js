@@ -120,7 +120,7 @@ const GPU_SCHEDULER_SCHEMA = {
 }
 
 const GPU_PLAN_CMD = (tp, portBase) =>
-  `python3 /home/yichiche/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp ${tp} --port-base ${portBase} --json`
+  `python3 ~/agent-box/skills/kernel-fusion-pipeline/scripts/plan_gpu_slots.py --tp ${tp} --port-base ${portBase} --json`
 
 function makeRebuildGuide(gpus, aiterRootArg) {
   return `
@@ -128,7 +128,7 @@ function makeRebuildGuide(gpus, aiterRootArg) {
 - aiter is an EDITABLE 'python3 setup.py develop' install: the imported package IS the source tree at
   AITER_ROOT/aiter. Detect AITER_ROOT once:
     AITER_ROOT=$(python3 -c "import aiter, pathlib; print(pathlib.Path(aiter.__file__).resolve().parent.parent)")
-  (fallback: /sgl-workspace/aiter, then /home/yichiche/aiter)${aiterRootArg ? `\n  Use AITER_ROOT=${aiterRootArg} (provided).` : ''}
+  (fallback: /sgl-workspace/aiter, then $HOST_HOME/aiter)${aiterRootArg ? `\n  Use AITER_ROOT=${aiterRootArg} (provided).` : ''}
 - JIT model: each C++/HIP (CK) module compiles to AITER_ROOT/aiter/jit/<module>.so on first use.
 - REBUILD AFTER EDITING CK/HIP SOURCE = delete ONLY that module's .so, then re-import/run so JIT recompiles:
     rm -f AITER_ROOT/aiter/jit/<module>.so       # this is exactly rm_module() in core.py

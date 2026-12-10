@@ -19,7 +19,7 @@ Full protocol + mounts: `memory/bridge/README.md`.
 bash ~/agent-box/memory/bridge/bridge.sh list
 ```
 
-Only containers that bind-mount `/home/yichiche` are listed — `exec` **refuses** any other user's container (shared host).
+Only containers that bind-mount `$HOST_HOME` are listed — `exec` **refuses** any other user's container (shared host).
 
 ## Send a live command into a container (host → container agent → reply)
 

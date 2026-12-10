@@ -9,7 +9,7 @@
 # agent can exec into it across many steps and have it disappear at teardown.
 set -uo pipefail
 
-HOST_HOME="${HOST_HOME:-/home/yichiche}"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../../../env.sh"
 
 sanitize() { echo "$1" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\+/-/g; s/^-//; s/-$//'; }
 
@@ -40,7 +40,7 @@ cmd_up() {
     -d --rm --privileged --name "$name"
     --network=host --cap-add=SYS_PTRACE
     --security-opt seccomp=unconfined --ipc=host --shm-size 16G
-    -v "${HOST_HOME}:/home/yichiche/"
+    -v "${HOST_HOME}:${HOST_HOME}"
     -v "${HOST_HOME}/.claude:/root/.claude"
     -v "${HOST_HOME}/.codex:/root/.codex"
   )
@@ -59,12 +59,13 @@ cmd_up() {
   # --fast installs only what conflict resolution actually needs.
   echo "boot.sh: bootstrapping (this takes a few minutes; --fast to skip the extras)"
   if [ "$fast" = 1 ]; then
-    sudo docker exec "$name" bash -c '
-      bash /home/yichiche/agent-box/gh-setup.sh
-      bash /home/yichiche/agent-box/setup-global-identity-guard.sh
-    ' 2>&1 | tail -20
+    sudo docker exec "$name" bash -c "
+      bash '${AGENT_BOX_DIR}/root-env.sh'
+      bash '${AGENT_BOX_DIR}/gh-setup.sh'
+      bash '${AGENT_BOX_DIR}/setup-global-identity-guard.sh'
+    " 2>&1 | tail -20
   else
-    sudo docker exec "$name" bash /home/yichiche/agent-box/container-dep.sh --no-shell 2>&1 | tail -20
+    sudo docker exec "$name" bash "${AGENT_BOX_DIR}/container-dep.sh" --no-shell 2>&1 | tail -20
   fi
 
   echo "$name"
@@ -74,8 +75,8 @@ cmd_sh() {
   local name="${1:?usage: boot.sh sh <name> <command...>}"; shift
   sudo docker exec \
     -e GH_TOKEN="" \
-    -e GH_CONFIG_DIR=/home/yichiche/.gh \
-    -e PATH="/home/yichiche/bin:/usr/local/bin:/usr/bin:/bin" \
+    -e GH_CONFIG_DIR="${HOST_HOME}/.gh" \
+    -e PATH="${HOST_HOME}/bin:/usr/local/bin:/usr/bin:/bin" \
     "$name" bash -lc "$*"
 }
 

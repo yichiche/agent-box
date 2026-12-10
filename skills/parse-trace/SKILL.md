@@ -135,7 +135,7 @@ Runs two sequential analyses on the same trace file:
 
 1. **Decode analysis:**
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_dir>/analysis_decode.xlsx \
     --detail-module Layer --detail-instance 59 60 61 62
@@ -143,7 +143,7 @@ python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
 
 2. **Prefill/Extend analysis:**
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_dir>/analysis_extend.xlsx \
     --detail-module DeepseekV4DecoderLayer --detail-instance 31 32
@@ -154,7 +154,7 @@ Show both commands to the user and confirm before running. Run them sequentially
 ### Default mode
 
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_path>
 ```
@@ -162,7 +162,7 @@ python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
 ### Prefill/Extend mode
 
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_path> \
     --detail-module <module_name> \
@@ -177,7 +177,7 @@ Default for prefill:
 ### Decode mode
 
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_path> \
     --detail-module <module_name> \
@@ -196,7 +196,7 @@ Default for decode:
 Execute the command. This typically takes 30-120 seconds depending on trace size.
 
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <trace_file> \
     -o <output_path> \
     [--detail-module <module>] \

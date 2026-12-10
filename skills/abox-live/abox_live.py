@@ -16,7 +16,8 @@ Run as root (needs /proc/<pid>/cgroup + root-owned transcripts).
 """
 import os, re, sys, glob, json, time, subprocess
 
-SHARED_PROJ = "/home/yichiche/.claude/projects"
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+SHARED_PROJ = os.path.join(HOST_HOME, ".claude/projects")
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
 

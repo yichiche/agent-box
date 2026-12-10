@@ -68,7 +68,7 @@ For **each** variant (before, after):
 
 Parse each trace with **trace_module_analyzer** (Qwen3.5-MXFP4 values shown; adjust per model card):
 ```bash
-python3 /home/yichiche/agent-box/profile/trace_module_analyzer.py \
+python3 ~/agent-box/profile/trace_module_analyzer.py \
     <profdir>/<...>-TP-0.trace.json.gz \
     -o analysis_decode.xlsx \
     --phase-index CudaGraphReplay_0 \

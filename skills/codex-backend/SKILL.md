@@ -12,12 +12,12 @@ and separated `reasoning_content` — otherwise Codex prints the tool call as te
 nothing executes. A plain chat that "works" is NOT enough; always run the verification.
 
 The user names a model/script (e.g. "dsr1-mxfp4 on 8 cards", "dsv4", "qwen3.5"). Map it
-to a launch script under `/home/yichiche/run_*.sh`, make sure that script has the right
+to a launch script under `$HOST_HOME/run_*.sh`, make sure that script has the right
 parser flags, launch it, point Codex at it, and verify.
 
 ## Inputs to resolve first
 
-1. **Which model / launch script.** List candidates: `ls /home/yichiche/run_*.sh`.
+1. **Which model / launch script.** List candidates: `ls $HOST_HOME/run_*.sh`.
    Common ones:
    - `run_qwen3.5_mxfp4_perf.sh` — Qwen3.5 MXFP4, tp 2, port 8000
    - `run_deepseekR1_mxfp4_spec.sh` — DeepSeek-R1 MXFP4 + EAGLE, tp 8, port 9000
@@ -63,7 +63,7 @@ if needed. Adjust `--tp` / visible devices for the requested card count.
 This kills any server already on that port, launches the script in the background, waits
 until `/v1/models` responds, and probes tool-call/reasoning parsing:
 ```bash
-bash ~/.claude/skills/codex-backend/launch_and_verify.sh /home/yichiche/<script>.sh
+bash ~/.claude/skills/codex-backend/launch_and_verify.sh $HOST_HOME/<script>.sh
 # add --port N to override; --no-restart to reuse a running server; --timeout SECS
 ```
 Read the `SUMMARY` block it prints. You need `TOOLCALL_OK=yes`. If it's `no`, fix the

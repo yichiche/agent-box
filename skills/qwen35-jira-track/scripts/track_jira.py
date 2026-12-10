@@ -50,7 +50,7 @@ def load_watchlist() -> dict:
     return yaml.safe_load(WATCHLIST.read_text())
 
 
-CRED_FILES = (Path.home() / ".jira_credentials", Path("/home/yichiche/.jira_credentials"))
+CRED_FILES = (Path.home() / ".jira_credentials", Path(__file__).resolve().parents[4] / ".jira_credentials")
 _CRED_LINE = re.compile(
     r"""\s*(?:export\s+)?(JIRA_EMAIL|ATLASSIAN_EMAIL|JIRA_API_TOKEN|ATLASSIAN_API_TOKEN)"""
     r"""\s*=\s*["']?([^"'\n]+?)["']?\s*$"""

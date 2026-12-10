@@ -14,7 +14,7 @@ no `--forward-subagent-text` (that flag doesn't exist in 2.1.206) needed for rea
 monitoring.**
 
 - Project dir = hash of the container **cwd** (e.g. `/sgl-workspace/aiter` →
-  `-sgl-workspace-aiter`). Run workers from `/home/yichiche/agent-box` and the project
+  `-sgl-workspace-aiter`). Run workers from `~/agent-box` and the project
   key matches host↔container (that path is bind-mounted at the same location).
 - Files are written **`root:root 0600`** (container runs as root) → the host user
   (`yichiche`, uid 11065) can't read them directly; use **sudo** (passwordless here).
@@ -43,7 +43,7 @@ monitoring.**
    host Remote Control / subscription. **Never source it on the shared mount** for
    orchestration; set env explicitly (footgun 1) and skip the cred-strip.
 3. **A fresh container from the image has no `claude`.** But the host binary
-   `/home/yichiche/.local/bin/claude` is reachable in-container via the `/home/yichiche`
+   `$HOST_HOME/.local/bin/claude` is reachable in-container via the `$HOST_HOME`
    mount at the same path — invoke it directly, no per-container install.
 4. **`--dangerously-skip-permissions` is blocked** (harness auto-mode classifier) when
    launching a nested claude. Use `--allowedTools WebSearch WebFetch Read Grep Glob` etc.

@@ -92,7 +92,7 @@ run_sync() {
 # ------------------------------------------------------------- hook mgmt
 manage_hook() {  # $1 = install|uninstall
   local action="$1" cmd
-  cmd="bash ${MEM_DIR}/bin/memory-sync.sh >/dev/null 2>&1 || true"
+  cmd="bash ~/agent-box/memory/bin/memory-sync.sh >/dev/null 2>&1 || true"
   python3 - "$SETTINGS" "$action" "$cmd" <<'PY'
 import json, sys, pathlib
 path, action, cmd = sys.argv[1], sys.argv[2], sys.argv[3]

@@ -18,6 +18,8 @@ import sys
 
 import yaml
 
+HOST_HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
 # generate_sweep_configs.py:20
 SEQ_LEN_STOI = {"1k1k": (1024, 1024), "8k1k": (8192, 1024)}
 SEQ_LEN_ITOS = {v: k for k, v in SEQ_LEN_STOI.items()}
@@ -113,7 +115,7 @@ def main():
 
     e2e = os.environ.get("INFERENCEX_E2E_DIR")
     if not e2e:
-        root = os.environ.get("INFERENCEX_DIR", "/home/yichiche/InferenceX")
+        root = os.environ.get("INFERENCEX_DIR", os.path.join(HOST_HOME, "InferenceX"))
         nested = os.path.join(root, "inferencex-e2e")
         e2e = nested if os.path.isfile(os.path.join(nested, "configs", "amd-master.yaml")) else root
     cfg_path = args.config or os.path.join(e2e, "configs", "amd-master.yaml")
