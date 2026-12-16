@@ -67,10 +67,11 @@
 | [`/commit-push`](commit-push/SKILL.md) | Commit + push to fork |
 | [`/commit-push-pr`](commit-push-pr/SKILL.md) | Commit + push + PR in one flow |
 | [`/pr`](pr/SKILL.md) | Create a GitHub PR (HackMD draft first) |
-| [`/pr-merge-triage`](pr-merge-triage/SKILL.md) | The whole pre-review, including code path and test seam. Copy this one folder. Scores a PR: affected scope, AMD guard, unit-test quality, flags, split |
+| [`/pr-merge-triage`](pr-merge-triage/SKILL.md) | The whole pre-review, including code path and test seam. Copy this one folder. Scores a PR: affected scope, AMD guard, unit-test quality, flags, split. Leaves the full review feedback; CI is `/ci-triage` |
 | [`/pr-code-path`](pr-merge-triage/pr-code-path/SKILL.md) | Inside `/pr-merge-triage`. Draw common-path edits, NVIDIA impact at execution/interface/numerical layers, and affected AMD hardware scope. When execution or the interface is not identical, prove the numerical result with a before/after value trace in code |
 | [`/pr-test-seam`](pr-merge-triage/pr-test-seam/SKILL.md) | Inside `/pr-merge-triage`. Judge whether tests enter through the production interface that owns the changed behavior |
 | [`/sglang-pr-review`](sglang-pr-review/SKILL.md) | Review an sglang PR for correctness, confirm scope with `/pr-code-path`, and judge whether tests enter through the changed interface |
+| [`/ci-triage`](ci/ci-triage/SKILL.md) | Fast CI-only decision for a PR: one script call → `fix code` / `merge main` / `re-run` (or `approve CI` / `wait`) |
 | [`/ci-analysis`](ci/ci-analysis/SKILL.md) | Triage PR CI failures: root cause vs fast-fail cascade, PR-related or not, merge verdict |
 | [`/pr-conflict-fix`](ci/pr-conflict-fix/SKILL.md) | Resolve a conflicting PR inside a throwaway container, push the merge back |
 | [`/pr-ci-watch`](ci/pr-ci-watch/SKILL.md) | Watch a PR list on two cadences: `/ci-analysis`-gated NVIDIA CI re-runs + once-per-SHA conflict notice, with a local dashboard |
