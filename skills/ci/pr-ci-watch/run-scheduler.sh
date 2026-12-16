@@ -50,10 +50,13 @@ case "${1:-status}" in
     (setsid nohup "$0" __loop </dev/null >/dev/null 2>&1 & echo $! >"$PIDFILE")
     sleep 1
     running && echo "started (pid $(cat "$PIDFILE")), log: $LOG" || { echo "failed to start" >&2; exit 1; }
+    # The "tagged me on GitHub" poller lives and dies with the scheduler.
+    python3 "$HERE/mentions.py" start || true
     ;;
   stop)
     if running; then kill "$(cat "$PIDFILE")" && echo "stopped"; else echo "not running"; fi
     rm -f "$PIDFILE"
+    python3 "$HERE/mentions.py" stop || true
     ;;
   status)
     if running; then echo "running (pid $(cat "$PIDFILE"))"; tail -3 "$LOG"; else echo "not running"; fi

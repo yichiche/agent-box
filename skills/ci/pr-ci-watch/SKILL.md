@@ -814,6 +814,52 @@ The internal verdicts map onto those columns as:
 > outward-facing action stays in the sweep, which runs under a Claude turn. The
 > web layer never needs credentials.
 
+## Tagged me on GitHub (`mentions.py`)
+
+Its own page on the same server, **`/ci-tag`**. Both pages open with the same two
+tabs at the top-left — **pr-ci-watch** and **Tagged me on GitHub**, the current one
+filled — so the way back is always in the same place. The page lists who @-mentioned
+you on a PR, when, and whether `/approve-ci` was posted. Each row also shows the
+PR's pr-ci-watch status, or a **Watch** button (files it under group `mentioned`,
+track `regular`) if it is not on the list. Buttons on `/ci-tag` return to `/ci-tag`.
+The upper panel is the targeted one: it is about the allowlisted authors and does not
+track whether you replied.
+
+Below it, **Everyone who tagged me — last 30 days** (`tagged.py`) is a pure ledger:
+any author, any repo, no automatic action. It uses GitHub search
+(`mentions:<you> updated:>=30d`) to find threads, reads each thread's comments, review
+comments and reviews, and marks a tag **replied** once you posted a comment or review
+on that thread after it (emoji reactions are not visible, so they do not count).
+Rows are newest first. A tag whose point is re-running CI (`/tag-and-rerun-ci`, `run-ci`,
+or a "re-run CI" ask) is left out; `/approve-ci` requests stay. The poller refreshes it
+every 10 min, re-reading
+only threads whose `updated_at` changed (the first refresh is slow, about 3 min).
+Threads in organisations that enforce SAML for your token are skipped and reported
+in the panel header. `python3 tagged.py refresh --force` runs one by hand.
+
+```bash
+python3 mentions.py start | stop | status   # background poller, also started by run-scheduler.sh
+python3 mentions.py run --since 2026-12-14T00:00:00Z   # read-only look back
+python3 mentions.py mode dry|live
+```
+
+- It polls new issue and review comments on the allowlisted repos every 60s as
+  its **own process**. The notification inbox is not used: for this account it
+  contains only CI activity, so an @mention never appears there. The dashboard
+  only reads `mentions.json` and writes `mentions_config.json` (the mode button),
+  so the "web layer posts nothing" rule above still holds.
+- A row is recorded only when the *comment itself* contains `@you`; a later comment
+  in the same thread that does not tag you is not a row.
+- **Auto `/approve-ci`** is off by default (`mode: dry` shows "would post"). In
+  `live` it comments only when the repo and the commenter are in
+  `mentions_config.json` (`repos`, `authors`; defaults `sgl-project/sglang`,
+  `chuyeh`), the tag is under `max_age_hours` (72) old, and the PR was not already
+  approved since the tag. A failed post is retried up to 3 times, then left red.
+- First run records "now" and ignores older tags, so enabling it never approves
+  history. `--since` is preview-only: it comments nothing and saves nothing.
+- Adding a PR with **Watch** hands it to the sweeps, which may re-run CI and post
+  conflict notices there. That is why tagged PRs are never added automatically.
+
 ## Conflict notices
 
 Two rules on the one thing this tool says to a third party:

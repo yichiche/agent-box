@@ -39,6 +39,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from history import history_html  # noqa: E402
+from mentions import (  # noqa: E402
+    render_mentions_panel,
+    set_mode as set_mentions_mode,
+)
+from tagged import render_tagged_panel  # noqa: E402
 import auth as ghauth  # noqa: E402
 from auth import DEVICE_URL, SCOPES  # noqa: E402
 from watch import (  # noqa: E402
@@ -407,7 +412,7 @@ PAGE = """<!doctype html>
   details.closable > summary {{ padding-right:76px; }}
   button.dismiss {{ padding:2px 8px; font-size:12px; line-height:1.4; }}
 </style></head><body>
-
+{nav}
 <div class="bar">
   <div>
     <h1>pr-ci-watch</h1>
@@ -677,6 +682,44 @@ the ON/OFF switch. Data: <span class="mono">{data}</span></div>
 """
 
 EMPTY = '<div class="empty">Nothing watched yet — paste a PR link above.</div>'
+
+
+def render_nav(active: str) -> str:
+    """The same two tabs at the top-left of every page, current one filled.
+
+    One fixed place on both pages, so the way back is never somewhere you have
+    to hunt for.
+    """
+    def tab(href: str, label: str, key: str) -> str:
+        on = key == active
+        style = ("background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600"
+                 if on else "background:var(--panel);color:var(--fg)")
+        return (f'<a href="{href}"{" aria-current=page" if on else ""} '
+                f'style="padding:7px 16px;border:1px solid var(--line);border-radius:6px;'
+                f'text-decoration:none;{style}">{label}</a>')
+    return ('<nav style="display:flex;gap:8px;margin:0 0 14px">'
+            + tab("/", "pr-ci-watch", "main")
+            + tab("/ci-tag", "Tagged me on GitHub", "tag")
+            + "</nav>")
+
+
+def render_tag_page(wl: dict, st: dict, repo: str) -> str:
+    """`/ci-tag`: who tagged me on GitHub, on its own page.
+
+    Reuses the main page's stylesheet by lifting it out of PAGE (a format
+    string, hence the un-doubling of braces) rather than keeping a second copy
+    that would drift.
+    """
+    style = re.search(r"<style>.*?</style>", PAGE, re.S).group(0)
+    style = style.replace("{{", "{").replace("}}", "}")
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        "<title>ci-tag &middot; pr-ci-watch</title>"
+        '<meta http-equiv="refresh" content="30">' + style + "</head><body>"
+        + render_nav("tag") +
+        '<div class="bar"><div><h1>Tagged me on GitHub</h1>'
+        f'<div class="sub">{html.escape(repo)} &middot; {now()}</div></div></div>'
+        + render_mentions_panel(wl, st) + render_tagged_panel() + "</body></html>")
 
 ACTION_CLASS = {
     "green": "ok",
@@ -1762,6 +1805,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         wl, raw_st = load(WATCHLIST, {}), load(STATE, {})
         st = {k: v for k, v in raw_st.items() if not k.startswith("_")}
+        if urlparse(self.path).path.rstrip("/") == "/ci-tag":
+            self._send(200, render_tag_page(wl, st, self.repo).encode(),
+                       "text/html; charset=utf-8")
+            return
         if self.path.startswith("/api/report"):
             self._send(200, report_text(wl, st).encode(), "text/plain; charset=utf-8")
             return
@@ -1822,6 +1869,7 @@ class Handler(BaseHTTPRequestHandler):
             run_status=render_run_status(),
             triage_panel=render_triage_panel(shown, st),
             mergemain_panel=render_mergemain_panel(shown, st),
+            nav=render_nav("main"),
             repo=html.escape(self.repo),
             generated=now(),
             data=html.escape(str(DATA_DIR)),
@@ -1975,6 +2023,11 @@ class Handler(BaseHTTPRequestHandler):
                 st = load(STATE, {})
                 set_monitoring(st, form.get("on") == "1")
                 save(STATE, st)
+            elif self.path == "/api/mentions-mode":
+                # Only writes a config file. The comment itself is posted by
+                # the separate `mentions.py` poller, never by this server.
+                set_mentions_mode(form.get("mode", ""))
+                log_line(f"mentions auto-approve mode={form.get('mode', '')} via dashboard")
             elif self.path == "/api/group-order":
                 # Tab order is a view preference, so it lives beside the other
                 # dashboard config rather than in the watchlist. Stored as the
@@ -2053,6 +2106,11 @@ class Handler(BaseHTTPRequestHandler):
                        "text/plain; charset=utf-8")
             return
         self.send_response(303)
+        # A click made on /ci-tag (mode switch, Watch) stays on /ci-tag.
+        if urlparse(self.headers.get("Referer") or "").path.rstrip("/") == "/ci-tag":
+            self.send_header("Location", "/ci-tag")
+            self.end_headers()
+            return
         # Return to the tab the click came from. The forms carry no `tab`, but
         # the browser sends the page it was on as Referer, so every button
         # (triage, re-run, rank, track, group...) lands back where it was
