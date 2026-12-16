@@ -13,6 +13,8 @@ description: >-
 
 # CI Analysis
 
+> Need only the next step (fix code / merge main / re-run)? Use `/ci-triage` — one script call, ~15 s. This skill is the deep report.
+
 Systematically triage PR CI: identify real failures, attribute them to the PR or not, check main for fixes, and deliver an actionable merge verdict.
 
 ## When to Use
