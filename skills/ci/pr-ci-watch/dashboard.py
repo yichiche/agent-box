@@ -42,6 +42,7 @@ from history import history_html  # noqa: E402
 from mentions import (  # noqa: E402
     render_mentions_panel,
     set_mode as set_mentions_mode,
+    update_authors as update_mentions_authors,
 )
 from tagged import render_tagged_panel  # noqa: E402
 import auth as ghauth  # noqa: E402
@@ -2028,6 +2029,11 @@ class Handler(BaseHTTPRequestHandler):
                 # the separate `mentions.py` poller, never by this server.
                 set_mentions_mode(form.get("mode", ""))
                 log_line(f"mentions auto-approve mode={form.get('mode', '')} via dashboard")
+            elif self.path == "/api/mentions-authors":
+                # Edits the allowlist in the config file only; same split as above.
+                note = update_mentions_authors(form.get("action", ""), form.get("name", ""))
+                log_line(f"mentions allowlist {form.get('action', '')} {form.get('name', '')!r}"
+                         + (f" refused: {note}" if note else " via dashboard"))
             elif self.path == "/api/group-order":
                 # Tab order is a view preference, so it lives beside the other
                 # dashboard config rather than in the watchlist. Stored as the

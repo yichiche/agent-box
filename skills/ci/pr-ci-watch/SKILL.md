@@ -825,13 +825,15 @@ track `regular`) if it is not on the list. Buttons on `/ci-tag` return to `/ci-t
 The upper panel is the targeted one: it is about the allowlisted authors and does not
 track whether you replied.
 
-Below it, **Everyone who tagged me — last 30 days** (`tagged.py`) is a pure ledger:
+Below it, **Everyone who tagged me — last 14 days** (`tagged.py`) is a pure ledger:
 any author, any repo, no automatic action. It uses GitHub search
-(`mentions:<you> updated:>=30d`) to find threads, reads each thread's comments, review
+(`mentions:<you> updated:>=14d`) to find threads, reads each thread's comments, review
 comments and reviews, and marks a tag **replied** once you posted a comment or review
 on that thread after it (emoji reactions are not visible, so they do not count).
-Rows are newest first. A tag whose point is re-running CI (`/tag-and-rerun-ci`, `run-ci`,
-or a "re-run CI" ask) is left out; `/approve-ci` requests stay. The poller refreshes it
+Rows are newest first. Left out: a tag whose point is re-running CI (`/tag-and-rerun-ci`,
+`run-ci`, or a "re-run CI" ask), any tag you have already **replied to** (so the list
+is only what still needs an answer), and any thread that is already **merged or closed**
+(PRs and issues alike). `/approve-ci` requests on open threads stay. The poller refreshes it
 every 10 min, re-reading
 only threads whose `updated_at` changed (the first refresh is slow, about 3 min).
 Threads in organisations that enforce SAML for your token are skipped and reported
@@ -850,6 +852,11 @@ python3 mentions.py mode dry|live
   so the "web layer posts nothing" rule above still holds.
 - A row is recorded only when the *comment itself* contains `@you`; a later comment
   in the same thread that does not tag you is not a row.
+- **Who may tag you for `/approve-ci`** is edited on the page itself: the "Allowed to
+  tag me" row has a chip per login (× removes) and an Add box. It only rewrites
+  `authors` in `mentions_config.json`, and the poller re-reads that every cycle, so
+  there is no restart. An empty list means **nobody**, not everyone. Adding someone
+  affects tags from then on; tags already recorded as "skipped" stay skipped.
 - **Auto `/approve-ci`** is off by default (`mode: dry` shows "would post"). In
   `live` it comments only when the repo and the commenter are in
   `mentions_config.json` (`repos`, `authors`; defaults `sgl-project/sglang`,

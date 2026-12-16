@@ -107,6 +107,38 @@ def set_mode(mode: str) -> None:
     log(f"mode set to {mode}")
 
 
+LOGIN_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
+
+
+def update_authors(action: str, name: str) -> str:
+    """Add or remove one login in the /approve-ci allowlist; returns a note.
+
+    Only edits mentions_config.json. It applies to tags seen from now on: a tag
+    already recorded as "skipped" stays skipped, so adding someone never
+    approves old PRs behind your back.
+    """
+    login = (name or "").strip().lstrip("@").strip()
+    if not LOGIN_RE.fullmatch(login):
+        return f"'{name}' is not a valid GitHub login"
+    cfg = config()
+    authors = list(cfg["authors"])
+    have = {a.lower(): a for a in authors}
+    if action == "add":
+        if login.lower() in have:
+            return f"@{login} is already allowed"
+        authors.append(login)
+    elif action == "remove":
+        if login.lower() not in have:
+            return f"@{login} was not in the list"
+        authors = [a for a in authors if a.lower() != login.lower()]
+    else:
+        return "unknown action"
+    cfg["authors"] = authors
+    write_json(CONFIG, cfg)
+    log(f"allowlist {action} @{login} -> {', '.join(authors) or '(nobody)'}")
+    return ""
+
+
 def gh_json(path: str):
     try:
         proc = subprocess.run(
@@ -226,7 +258,9 @@ def decide(key: str, entry: dict, entries: dict, cfg: dict, dry: bool) -> None:
 
     if repo not in cfg["repos"]:
         return skip(f"{repo} not allowlisted")
-    if cfg["authors"] and entry["author"].lower() not in {a.lower() for a in cfg["authors"]}:
+    # An empty list means nobody, never "anyone": removing the last name must
+    # not turn /approve-ci on for the whole world.
+    if entry["author"].lower() not in {a.lower() for a in cfg["authors"]}:
         return skip(f"@{entry['author']} not allowlisted")
     if utc_now() - mentioned > timedelta(hours=float(cfg["max_age_hours"])):
         return skip(f"older than {cfg['max_age_hours']}h")
@@ -301,7 +335,7 @@ def run(loop: int | None, since: str | None) -> None:
                 raise SystemExit(1)
         if not loop or since:
             return
-        try:  # the 30-day ledger rides on this process; it never comments
+        try:  # the 14-day ledger rides on this process; it never comments
             import tagged
             tagged.refresh_if_due()
         except Exception as e:  # noqa: BLE001 - must not stop the approve poller
@@ -351,7 +385,7 @@ def cmd_status() -> None:
     pid = running()
     cfg, st = config(), read_json(STATUS, {})
     print(f"{'running (pid %d)' % pid if pid else 'not running'}; mode={cfg['mode']} "
-          f"authors={','.join(cfg['authors']) or '*'} repos={','.join(cfg['repos'])}")
+          f"authors={','.join(cfg['authors']) or '(nobody)'} repos={','.join(cfg['repos'])}")
     print(f"last poll: {tw(st.get('last_poll'))}  error: {st.get('error') or '-'}")
 
 
@@ -449,14 +483,35 @@ def render_mentions_panel(wl: dict, st: dict) -> str:
         f'<button class="{"on" if live else ""}" type="submit"{confirm}>'
         f'{"Auto-approve LIVE &mdash; click for dry run" if live else "DRY RUN &mdash; click to go live"}'
         "</button></form>")
-    authors = esc(", ".join(cfg["authors"]) or "anyone")
+    chips = "".join(
+        '<form class="inline" method="post" action="/api/mentions-authors" '
+        'style="display:inline-flex;gap:2px;align-items:center;margin-right:8px">'
+        '<input type="hidden" name="action" value="remove">'
+        f'<input type="hidden" name="name" value="{esc(a)}">'
+        f'<a href="https://github.com/{esc(a)}" target="_blank"><b>@{esc(a)}</b></a>'
+        f'<button type="submit" title="Remove @{esc(a)} from the allowlist" '
+        'onclick="return confirm(\'Stop auto-approving for this person?\')">&times;</button></form>'
+        for a in cfg["authors"]
+    ) or _c("bad", "nobody &mdash; /approve-ci will not be posted for anyone")
+    allow = (
+        '<div style="margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px">'
+        '<span class="sub">Allowed to tag me for /approve-ci:</span>'
+        f"<span>{chips}</span>"
+        '<form class="inline" method="post" action="/api/mentions-authors" '
+        'style="display:inline-flex;gap:4px">'
+        '<input type="hidden" name="action" value="add">'
+        '<input name="name" placeholder="GitHub login, e.g. chuyeh" required maxlength="40" '
+        'pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" autocomplete="off" style="width:200px">'
+        '<button type="submit">Add</button></form></div>'
+    )
     return (
         '<div class="panel tabbed"><h2 style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
         "Tagged me on GitHub"
         f'<span style="flex:1"></span>{mode_btn}</h2>'
         f'<div class="sub" style="margin-bottom:8px">{health} &middot; {len(entries)} tag(s) '
-        f"&middot; /approve-ci only for <b>{authors}</b> in {esc(', '.join(cfg['repos']))}, "
-        f"within {esc(cfg['max_age_hours'])}h</div>"
+        f"&middot; /approve-ci only in {esc(', '.join(cfg['repos']))}, "
+        f"within {esc(cfg['max_age_hours'])}h of the tag</div>"
+        f"{allow}"
         '<table style="table-layout:auto;min-width:900px"><thead><tr><th>Tagged</th><th>Who</th>'
         "<th>PR</th><th>Comment</th><th>Auto /approve-ci</th>"
         f"<th>pr-ci-watch</th></tr></thead><tbody>{body}</tbody></table>{more}</div>"

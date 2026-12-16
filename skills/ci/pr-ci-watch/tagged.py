@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Everyone who tagged me on GitHub in the last 30 days, and whether I replied.
+"""Everyone who tagged me on GitHub in the last 14 days, and whether I replied.
 
 The other panel (`mentions.py`) is about a few allowlisted authors and acts on
 them. This one is only a ledger: it never comments. It answers "who tagged me
 and did I get back to them", for any author in any repo.
 
-How it finds them: GitHub search (`mentions:<me> updated:>=<30 days ago>`) lists
+How it finds them: GitHub search (`mentions:<me> updated:>=<14 days ago>`) lists
 the threads, then each thread's comments, review comments and reviews are read.
 A tag is a comment (or the PR/issue description) whose own text contains
 `@<me>`; it counts as answered once I have posted any comment or review on that
@@ -36,7 +36,7 @@ TAGGED = DATA_DIR / "tagged.json"
 # Those are CI chores, not someone wanting a reply, so the ledger leaves them out.
 # /approve-ci is a different ask and stays.
 RERUN_CI_RE = re.compile(r"/tag-and-rerun-ci|(?<![\w-])run-ci(?![\w-])|re-?run(?:\s+the)?\s+ci", re.I)
-WINDOW_DAYS = 30
+WINDOW_DAYS = 14
 REFRESH_EVERY = timedelta(minutes=10)
 SHOW_ROWS = 100
 MAX_PAGES = 5
@@ -158,9 +158,14 @@ def rows_from(data: dict) -> list[dict]:
     rows = []
     for t in data.get("threads", {}).values():
         for tag in t["tags"]:
-            if tag["at"] < cutoff or RERUN_CI_RE.search(tag.get("snippet") or ""):
+            text = tag.get("snippet") or ""
+            if tag["at"] < cutoff or RERUN_CI_RE.search(text):
+                continue
+            if t.get("state") in ("merged", "closed"):  # nothing left to do on it
                 continue
             reply = next((a for a in t["mine"] if a["at"] > tag["at"]), None)
+            if reply:  # already answered: nothing left to do on it
+                continue
             rows.append({**tag, "thread": t, "reply": reply})
     rows.sort(key=lambda r: r["at"], reverse=True)
     return rows
@@ -206,12 +211,13 @@ def render_tagged_panel() -> str:
             if len(rows) > SHOW_ROWS else "")
     empty = '<tr><td colspan="5" class="sub">Nothing yet. The first refresh runs when the poller starts.</td></tr>'
     return (
-        '<div class="panel tabbed"><h2>Everyone who tagged me &mdash; last 30 days</h2>'
+        '<div class="panel tabbed"><h2>Everyone who tagged me &mdash; last 14 days</h2>'
         f'<div class="sub" style="margin-bottom:8px">{health} &middot; {len(rows)} tag(s) &middot; '
         f"{m._c('bad', f'<b>{waiting}</b> not replied yet') if waiting else m._c('ok', 'all replied')}"
         " &middot; any author, any repo, no auto action &middot; newest first. "
-        "Requests to re-run CI (<span class=\"mono\">/tag-and-rerun-ci</span>, "
-        "<span class=\"mono\">run-ci</span>) are left out. "
+        "Left out: requests to re-run CI (<span class=\"mono\">/tag-and-rerun-ci</span>, "
+        "<span class=\"mono\">run-ci</span>), tags you already replied to, and PRs or issues "
+        "that are merged or closed. "
         "Replied = a comment or review of yours after the tag (emoji reactions are not counted).</div>"
         '<table style="table-layout:auto;min-width:900px"><thead><tr><th>Tagged</th><th>Who</th>'
         "<th>Where</th><th>Comment</th><th>My reply</th></tr></thead>"
@@ -220,7 +226,7 @@ def render_tagged_panel() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="30-day tag ledger for pr-ci-watch")
+    parser = argparse.ArgumentParser(description="14-day tag ledger for pr-ci-watch")
     sub = parser.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("refresh")
     s.add_argument("--force", action="store_true")
