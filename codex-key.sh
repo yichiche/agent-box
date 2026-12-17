@@ -6,6 +6,16 @@ source "${SCRIPT_DIR}/gateway-key.sh"
 gateway_key_ensure "${HOST_HOME}/.codex_api_key" || exit 1
 CODEX_KEY="$GATEWAY_KEY"
 
+CURRENT_CODEX_MODEL=""
+if [ -f /root/.codex/config.toml ]; then
+  CURRENT_CODEX_MODEL=$(sed -n 's/^model = "\([^"]*\)"/\1/p' /root/.codex/config.toml | head -1)
+fi
+CODEX_MODEL=$(
+  GATEWAY_KEY="$CODEX_KEY" \
+    CODEX_CURRENT_MODEL="$CURRENT_CODEX_MODEL" \
+    python3 "${SCRIPT_DIR}/codex-model.py"
+) || exit 1
+
 apt-get update
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt install nodejs -y
@@ -172,7 +182,7 @@ chmod 600 /root/.codex/auth.json
 # Write Codex config (preserve existing project trust levels)
 if [ ! -f /root/.codex/config.toml ] || ! grep -q "openai_base_url" /root/.codex/config.toml 2>/dev/null; then
   cat > /root/.codex/config.toml <<EOF
-model = "gpt-5.6-sol"
+model = "${CODEX_MODEL}"
 openai_base_url = "http://127.0.0.1:18742/v1"
 
 [projects."/sgl-workspace"]
@@ -192,9 +202,9 @@ fi
 # Keep existing installs on the intended default model without rewriting
 # project trust settings or other user-managed config.
 if grep -q '^model = ' /root/.codex/config.toml 2>/dev/null; then
-  sed -i 's/^model = .*/model = "gpt-5.6-sol"/' /root/.codex/config.toml
+  sed -i "s/^model = .*/model = \"${CODEX_MODEL}\"/" /root/.codex/config.toml
 else
-  sed -i '1imodel = "gpt-5.6-sol"' /root/.codex/config.toml
+  sed -i "1imodel = \"${CODEX_MODEL}\"" /root/.codex/config.toml
 fi
 
 # Codex only reads openai_base_url at top level — a copy under [profiles.gateway]
@@ -224,4 +234,4 @@ if ! pgrep -f "amd-gateway-proxy" >/dev/null 2>&1; then
 fi
 export OPENAI_API_KEY="${CODEX_KEY}"
 
-echo "[codex] Setup complete (proxy on :18742, model: gpt-5.6-sol)"
+echo "[codex] Setup complete (proxy on :18742, model: ${CODEX_MODEL})"

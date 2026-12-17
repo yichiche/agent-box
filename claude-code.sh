@@ -30,5 +30,5 @@ else
   echo "[codex] already installed ($(codex --version 2>/dev/null))"
 fi
 
-# Configure Codex for the AMD Gateway and default GPT-5.6 Sol model.
+# Configure Codex for the AMD Gateway and its latest full GPT model.
 "${SCRIPT_DIR}/codex-key.sh"
